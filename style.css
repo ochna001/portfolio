@@ -166,13 +166,17 @@ dialog p{margin:1em 0;color:#e1e3f4}
 @media(max-aspect-ratio:9/10), (max-width:660px) and (orientation:portrait){
  :root{--edge:6vw;--gutter:3.5svh}
  #film,.shoal,#byline,#mobile-art{display:none}
- #panels{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+ #panels{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
  #panels img{transform:translate3d(0,0,0) scale(1.03);animation-name:panel-bob-mobile}
+ #panels figure:nth-child(1) img{object-position:46% 30%}
+ #panels figure:nth-child(2) img{object-position:63% 42%}
+ #panels figure:nth-child(3) img{object-position:48% 40%}
+ #panels figure:nth-child(4) img{object-position:52% 44%}
  @keyframes panel-bob-mobile{from{transform:translate3d(0,.7%,0) scale(1.03)}to{transform:translate3d(0,-.7%,0) scale(1.03)}}
  @media(prefers-reduced-motion:reduce){#panels img{animation:none;transform:none}}
  #panels:after{height:58%;background:linear-gradient(transparent,#02040cf2 62%)}
- .badge{top:68px;right:8px;font-size:10px;padding:.24em .45em}
- #panels figure:nth-child(n+3) .badge{top:8px}
+ .badge{top:64px;right:auto;left:50%;translate:-50% 0;writing-mode:vertical-rl;text-orientation:mixed;max-width:calc(100% - 8px);max-height:36svh;min-width:32px;min-height:44px;justify-content:center;font-size:9px;padding:.48em .28em;gap:.28em}
+ .badge svg{width:11px;height:11px}
  .brand{font-size:clamp(22px,6vw,28px)}
  header, .rail{left:4.5vw;right:4.5vw}
  nav{gap:3.2vw;font-size:clamp(12px,3.3vw,16px);flex-wrap:nowrap}
@@ -211,7 +215,7 @@ dialog p{margin:1em 0;color:#e1e3f4}
   .brand{font-size:18px}
   nav{gap:7px;font-size:11px}
   nav .circle{width:30px;height:30px}
-  .badge{font-size:9px}
+  .badge{top:58px;font-size:8px;min-width:28px;padding:.4em .22em}
  }
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
