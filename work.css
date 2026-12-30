@@ -106,7 +106,7 @@ dialog.skills{width:min(760px,94vw);overscroll-behavior:contain}
 }
 #aperture,#current{position:absolute;inset:0}
 #current{inset:-8% -4% -20%;opacity:0;background:radial-gradient(ellipse at 63% 52%,#374eae55,transparent 65%),linear-gradient(140deg,#0a132bbe,#080b20aa),url(assets/aqua.webp) center 43%/cover;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at 60% 55%,#0009,transparent 76%)}
-.working #byline{display:none}
+.working #byline{display:inline}
 nav a[aria-current]{text-decoration:underline;text-underline-offset:.36em}
 .feature,#more{
  position:absolute;inset:calc(var(--gutter) + clamp(56px,5.7vw,100px)) var(--edge) calc(var(--gutter) + 120px);
