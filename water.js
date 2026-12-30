@@ -387,7 +387,7 @@ function travel(end,stepping=false){
  }
  const surfacing=Math.min(from,end)>=moreIndex-.01
  destination=end
- const duration=(surfacing?950:780)*Math.pow(distance,.7)
+ const duration=(surfacing?1080:910)*Math.pow(distance,.7)
  // A second gesture in the same direction continues at the current speed.
  // Start fresh on reversal and bound the slope to prevent overshoot.
  const slope=carry>0?Math.min(2,carry*duration/distance):1
