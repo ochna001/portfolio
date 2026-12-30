@@ -16,10 +16,10 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 #ocean{position:fixed;inset:0;overflow:clip;isolation:isolate;color:var(--cream)}
 #art,#depth,#water,#paper,#light,.grain,#dust{position:absolute;inset:0;pointer-events:none}
 #art{z-index:-1;overflow:hidden}
-#depth{background:radial-gradient(ellipse at 70% 65%,#192364 0%,#080f29 42%,#05091b 85%)}
+#depth{background:radial-gradient(ellipse at 70% 65%,#0a1230 0%,#050814 46%,#02040a 88%)}
 #water{isolation:isolate;opacity:0}
 #film,.shoal{position:absolute;object-fit:cover}
-#film{background:url(assets/hero-loop-poster.jpg?v=2) center/cover;inset:0;width:100%;height:100%;opacity:.5;object-position:50% 46%;mix-blend-mode:screen}
+#film{background:url(assets/hero-loop-poster.jpg?v=2) center/cover;inset:0;width:100%;height:100%;opacity:.9;object-position:50% 46%;mix-blend-mode:normal;filter:brightness(.5) contrast(1.62) saturate(1.08)}
 #panels{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);z-index:0;background:#02040c}
 #panels figure{position:relative;margin:0;overflow:hidden;min-width:0}
 #panels img{width:100%;height:100%;object-fit:cover;object-position:center}
