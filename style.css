@@ -102,6 +102,7 @@ body:not(.surface) header,body:not(.surface) .sources{text-shadow:0 1px 6px #050
 .sources{gap:24px;font:400 clamp(12px,.95vw,16px)/1.5 DM,Arial,sans-serif;letter-spacing:.01em;text-transform:none}
 .sources button{min-height:44px;text-decoration:underline;text-underline-offset:4px}
 #byline{opacity:.85}
+.landing #byline,.landing #dive{visibility:hidden}
 dialog{color:var(--cream);background:#0b1127;border:1px solid #ffffff33;border-radius:22px;width:min(540px,93vw);max-height:88dvh;overflow:auto;padding:clamp(22px,4vw,44px);font:400 16px/1.55 DM,sans-serif}
 dialog::backdrop{background:#020615a8;backdrop-filter:blur(12px)}
 body:has(dialog[open]){overflow:hidden}
@@ -129,7 +130,8 @@ dialog p{margin:1em 0;color:#e1e3f4}
  #film,.shoal,#byline,#mobile-art{display:none}
  #panels{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
  #panels:after{height:58%;background:linear-gradient(transparent,#02040cf2 62%)}
- .badge{top:8px;right:8px;font-size:10px;padding:.24em .45em}
+ .badge{top:52px;right:8px;font-size:10px;padding:.24em .45em}
+ #panels figure:nth-child(n+3) .badge{top:8px}
  .brand{font-size:clamp(22px,6vw,28px)}
  header, .rail{left:4.5vw;right:4.5vw}
  nav{gap:3.2vw;font-size:clamp(12px,3.3vw,16px)}

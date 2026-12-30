@@ -227,6 +227,7 @@ function draw(position){
  const scene=Math.round(position)
  if(scene!==lastScene){
   lastScene=scene
+  document.body.classList.toggle('landing',scene===0)
   document.body.classList.toggle('surface',scene===lastIndex)
   const working=scene>0&&scene<=moreIndex
   document.body.classList.toggle('working',working)
