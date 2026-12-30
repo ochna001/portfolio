@@ -155,5 +155,16 @@
     "thumb": "nettle-cream.webp",
     "thumb_position": "0% 78%",
     "used_in": ["Footer"]
+  },
+  "nettle-cluster.webp": {
+    "author": "Tsutsumeeeee01",
+    "display_name": "Photo:Hiroshi Mitsutsuka",
+    "profile_url": "https://www.instagram.com/tsutsumeeeee/",
+    "post_url": "https://x.com/Tsutsumeeeee01/status/2133124979923271735",
+    "filename": "014_Tsutsumeeeee01_2133124979923271735_1_feed.jpg",
+    "source": "014_Tsutsumeeeee01_2133124979923271735_1_feed.jpg",
+    "thumb": "nettle-cluster.webp",
+    "thumb_position": "48% 42%",
+    "used_in": ["Footer"]
   }
 }
