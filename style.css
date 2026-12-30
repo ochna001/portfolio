@@ -50,6 +50,7 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 #ribbon .float{mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 8%,#000 88%,transparent);mask-composite:intersect}
 #drift{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
 #drift img{position:absolute;display:block;height:auto;pointer-events:none}
+#drift .drift-backdrop{inset:-6%;width:112%;height:112%;object-fit:cover;object-position:46% 42%;opacity:.18;mix-blend-mode:multiply;filter:saturate(.78) brightness(1.04);mask-image:radial-gradient(ellipse 82% 78% at 58% 48%,#000 38%,transparent 100%),linear-gradient(90deg,transparent 0%,#000 28%,#000 100%);mask-composite:intersect;animation:drift-backdrop 19.5s ease-in-out infinite alternate;animation-delay:-7.4s}
 /* Swap a footer jelly by changing its img src and retuning the matching layer rule. */
 #drift .drift-wash{width:min(48vw,620px);left:54%;bottom:-30%;translate:-46% 0;opacity:.5;mix-blend-mode:multiply;filter:saturate(.88) brightness(1.06) contrast(.95);mask-image:radial-gradient(ellipse 76% 82% at 52% 42%,#000 56%,transparent 100%);animation:drift-moon 12.5s ease-in-out infinite alternate;animation-delay:-4.2s}
 #drift .drift-hero{width:min(56vw,760px);right:-16%;top:30%;bottom:auto;opacity:.5;mix-blend-mode:multiply;filter:saturate(.78) brightness(1.08) contrast(.92);mask-image:radial-gradient(ellipse 88% 78% at 42% 48%,#000 58%,transparent 100%);animation:drift-hero 13.2s ease-in-out infinite alternate;animation-delay:-3.4s}
@@ -63,6 +64,7 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 @keyframes drift-hero{from{transform:translate3d(1.2%,1.6%,0) rotate(1.1deg)}to{transform:translate3d(-1.6%,-2.2%,0) rotate(-1.3deg)}}
 @keyframes drift-trail{from{transform:translate3d(-1.4%,1.2%,0) rotate(-1.6deg)}to{transform:translate3d(1.8%,-1.8%,0) rotate(1.4deg)}}
 @keyframes drift-cream{from{transform:translate3d(1.5%,-1.1%,0) rotate(1.8deg)}to{transform:translate3d(-1.2%,1.7%,0) rotate(-1.5deg)}}
+@keyframes drift-backdrop{from{transform:translate3d(-.6%,.8%,0)}to{transform:translate3d(.7%,-.9%,0)}}
 .still .float,.still #drift img{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#drift .drift-jelly{animation:none}}
 #mobile-art{display:none}
@@ -260,12 +262,14 @@ dialog p{margin:1em 0;color:#e1e3f4}
  #drift .drift-hero{width:min(64vw,720px);right:-18%;top:28%;bottom:auto}
  #drift .drift-trail{width:min(42vw,460px);right:-2%;top:4%}
  #drift .drift-cream{width:min(34vw,370px);left:32%;bottom:0}
+ #drift .drift-backdrop{opacity:.16;object-position:50% 40%}
 }
 @media(max-aspect-ratio:9/10), (max-width:660px) and (orientation:portrait){
  #drift .drift-wash{width:86vw;left:58%;bottom:-12%;opacity:.44}
  #drift .drift-hero{width:112vw;right:-32%;top:auto;bottom:20%;opacity:.4}
  #drift .drift-trail{width:70vw;right:-14%;top:auto;bottom:16%;opacity:.36}
  #drift .drift-cream{width:72vw;left:auto;right:-10%;bottom:-6%;opacity:.36}
+ #drift .drift-backdrop{opacity:.15;object-position:58% 46%;mask-image:radial-gradient(ellipse 90% 72% at 62% 58%,#000 34%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 22%,#000 100%);mask-composite:intersect}
 }
 @media(max-aspect-ratio:9/10), (max-width:700px) and (orientation:portrait){
  #about{align-items:end;padding-bottom:max(12svh,calc(57px + env(safe-area-inset-bottom)))}

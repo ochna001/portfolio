@@ -534,7 +534,7 @@ $('motion').onclick=()=>setMotion(!stopped)
 reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
-const allCredits=fetch('assets/credits.json?v=4').then(res=>res.json())
+const allCredits=fetch('assets/credits.json?v=5').then(res=>res.json())
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -577,6 +577,15 @@ async function updateCredit(){
    external(link)
    nodes.push(link)
   })
+  const cluster=data['nettle-cluster.webp']
+  if(cluster){
+   nodes.push(', ')
+   const link=document.createElement('a')
+   link.href=cluster.profile_url||cluster.post_url
+   link.textContent=cluster.display_name||('Photo:'+cluster.author)
+   external(link)
+   nodes.push(link)
+  }
   $('byline').replaceChildren(...nodes)
   return
  }
@@ -625,9 +634,17 @@ function groupCredits(data){
   const source=entry.source||entry.filename||file
   let creator=byAuthor.get(entry.author)
   if(!creator){
-   creator={author:entry.author,works:[]}
+   creator={
+    author:entry.author,
+    display_name:entry.display_name||('@'+entry.author),
+    profile_url:entry.profile_url||('https://x.com/'+entry.author),
+    works:[]
+   }
    byAuthor.set(entry.author,creator)
    creators.push(creator)
+  }else{
+   if(entry.display_name)creator.display_name=entry.display_name
+   if(entry.profile_url)creator.profile_url=entry.profile_url
   }
   let work=works.get(source)
   if(!work){
@@ -659,8 +676,8 @@ document.querySelector('[data-open="credits"]').onclick=async()=>{
   group.className='credit-group'
   const heading=document.createElement('h3')
   const profile=document.createElement('a')
-  profile.href='https://x.com/'+creator.author
-  profile.textContent='@'+creator.author
+  profile.href=creator.profile_url
+  profile.textContent=creator.display_name
   external(profile)
   const count=document.createElement('span')
   count.textContent=creator.works.length+(creator.works.length===1?' work':' works')
