@@ -101,19 +101,6 @@ const projects = [
   stack:'JavaScript · Vite · PageFlip · HTML · CSS · Vercel Analytics',
   preview:'<video class="portrait" aria-label="Belay imagines her grandfather guiding hikers" controls muted playsinline loop preload="metadata" src="assets/belay.mp4#t=0.1"></video>',
   repo:'flipbooknibelay', action:'Read the book', url:'https://flipbooknibelay.vercel.app/'
- },
- {
-  name:'Tupadahan', type:'2D fighting game', sample:'tupadahan.png', movie:'tupadahan.mp4',
-  summary:'A pixel art rooster fighting game for Android.',
-  description:'Pick a rooster and its gear, then step into the arena. Time your jumps and special attacks while keeping an eye on your stamina. The game has four arcade levels and a LAN multiplayer mode.',
-  stack:'Godot 4.5 · GDScript · Android',
-  preview:'<video controls muted playsinline loop aria-label="Tupadahan gameplay with Red and Talisayin" preload="metadata" poster="assets/tupadahan.png" src="assets/tupadahan.mp4"></video><figcaption>Level 2 · Red vs. Talisayin</figcaption>',
-  screens:[
-   ['tupadahan-menu.png','Tupadahan','Main menu','The pixel art arena on the title screen.'],
-   ['tupadahan-modes.png','Tupadahan','Mode select','Choose an arcade level, adjust the difficulty or start a LAN match.'],
-   ['tupadahan-selection.png','Tupadahan','Character selection','Compare health, speed and strength before choosing a fighter.'],
-   ['tupadahan.png','Tupadahan','Level 2','Red faces Talisayin with touch controls for jumping, attacking and special moves.']
-  ]
  }
 ]
 const projectNumber=i=>String(i+1).padStart(2,'0')
