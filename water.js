@@ -444,8 +444,8 @@ reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
 const allCredits=fetch('assets/credits.json').then(res=>res.json())
-const creditsList=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp','hero-loop.webm','moon.webp','moon-cut.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','lagoon.webp']
-const descriptions=['Pale jellyfish · hero panel','Blue moon jellies · hero panel','Glowing jellyfish · hero panel','Moon jellyfish · hero panel','Moon jelly film · work','Moon jellyfish · work','Moon jellyfish · footer','Blue moon jellies · work','Moon jellyfish · background','Moon jellyfish · About and work','Lavender jellyfish · about','Pink jellyfish · about','Orange jellyfish · footer']
+const creditsList=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp','hero-loop.webm','moon.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','footer-jelly.webp']
+const descriptions=['Pale jellyfish · hero panel','Blue moon jellies · hero panel','Glowing jellyfish · hero panel','Moon jellyfish · hero panel','Moon jelly film · work','Moon jellyfish · work','Blue moon jellies · work','Moon jellyfish · background','Moon jellyfish · About and work','Lavender jellyfish · about','Pink jellyfish · about','Sea nettle · footer']
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -474,17 +474,12 @@ async function updateCredit(){
   return
  }
  if(scene==='contact'){
-  const nodes=['Photos by ']
-  ;['moon-cut.webp','lagoon.webp'].forEach((file,i)=>{
-   const entry=data[file]
-   if(i)nodes.push(', ')
-   const link=document.createElement('a')
-   link.href=entry.post_url
-   link.textContent='@'+entry.author
-   external(link)
-   nodes.push(link)
-  })
-  $('byline').replaceChildren(...nodes)
+  const entry=data['footer-jelly.webp']
+  const link=document.createElement('a')
+  link.href=entry.post_url
+  link.textContent='@'+entry.author
+  external(link)
+  $('byline').replaceChildren('Photo by ',link)
   return
  }
  const movie=sceneIndex>0&&sceneIndex<=moreIndex&&!phone.matches
