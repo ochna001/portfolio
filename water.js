@@ -104,6 +104,8 @@ function drawProfile(reveal,t){
  $('glow').style.opacity=ease(reveal,.06,.91)*(1-ease(t,.32,.81))
  const visible=ease(reveal,.10,.54)*(1-ease(t,.09,.63))
  profilePhoto.style.opacity=visible
+ const accent=$('about-accent')
+ if(accent)accent.style.opacity=visible*(phone.matches?.42:.9)
  if(!visible)return
  const arc=Math.sin(Math.PI*emerge)
  const dx=moonStart.x*(1-emerge)+width*(.045*arc+.07*lift)
@@ -445,7 +447,7 @@ $('motion').onclick=()=>setMotion(!stopped)
 reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
-const allCredits=fetch('assets/credits.json?v=2').then(res=>res.json())
+const allCredits=fetch('assets/credits.json?v=3').then(res=>res.json())
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -491,8 +493,23 @@ async function updateCredit(){
   $('byline').replaceChildren(...nodes)
   return
  }
+ if(scene==='about'){
+  const files=['aqua.webp','soda-jelly.webp']
+  const nodes=['Photos by ']
+  files.forEach((file,i)=>{
+   const entry=data[file]
+   if(i)nodes.push(', ')
+   const link=document.createElement('a')
+   link.href=entry.post_url
+   link.textContent='@'+entry.author
+   external(link)
+   nodes.push(link)
+  })
+  $('byline').replaceChildren(...nodes)
+  return
+ }
  const movie=sceneIndex>0&&sceneIndex<=moreIndex&&!phone.matches
- const key=movie?'hero-loop.webm':scene==='about'?'aqua.webp':'moon.webp'
+ const key=movie?'hero-loop.webm':'moon.webp'
  const entry=data[key]
  const link=document.createElement('a')
  link.href=entry.post_url
