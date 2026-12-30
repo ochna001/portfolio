@@ -443,9 +443,7 @@ $('motion').onclick=()=>setMotion(!stopped)
 reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
-const allCredits=fetch('assets/credits.json').then(res=>res.json())
-const creditsList=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp','hero-loop.webm','moon.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','footer-jelly.webp','nettle-glow.webp','nettle-trail.webp','nettle-cream.webp']
-const descriptions=['Pale jellyfish · hero panel','Blue moon jellies · hero panel','Glowing jellyfish · hero panel','Moon jellyfish · hero panel','Moon jelly film · work','Moon jellyfish · work','Blue moon jellies · work','Moon jellyfish · background','Moon jellyfish · About and work','Lavender jellyfish · about','Pink jellyfish · about','Sea nettle · footer','Sea nettle · footer','Sea nettle · footer','Sea nettle · footer']
+const allCredits=fetch('assets/credits.json?v=2').then(res=>res.json())
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -505,18 +503,87 @@ function showInfo(){
  $('dialog-body').scrollTop=0
  syncPreviews()
 }
+function creditUses(entry){
+ const uses=entry.used_in
+ if(Array.isArray(uses))return uses.filter(Boolean)
+ return uses?[uses]:[]
+}
+function groupCredits(data){
+ const creators=[]
+ const byAuthor=new Map()
+ const works=new Map()
+ Object.entries(data).forEach(([file,entry])=>{
+  if(!entry?.author||!entry.post_url)return
+  const uses=creditUses(entry)
+  if(!uses.length)return
+  const source=entry.source||entry.filename||file
+  let creator=byAuthor.get(entry.author)
+  if(!creator){
+   creator={author:entry.author,works:[]}
+   byAuthor.set(entry.author,creator)
+   creators.push(creator)
+  }
+  let work=works.get(source)
+  if(!work){
+   work={
+    source,
+    author:entry.author,
+    post_url:entry.post_url,
+    thumb:entry.thumb||(/\.(webp|jpg|jpeg|png|gif)$/i.test(file)?file:''),
+    thumb_position:entry.thumb_position||'',
+    used_in:[]
+   }
+   works.set(source,work)
+   creator.works.push(work)
+  }
+  uses.forEach(label=>{
+   if(!work.used_in.includes(label))work.used_in.push(label)
+  })
+  if(!work.thumb&&entry.thumb)work.thumb=entry.thumb
+  if(!work.thumb_position&&entry.thumb_position)work.thumb_position=entry.thumb_position
+ })
+ return creators.filter(creator=>creator.works.length)
+}
 document.querySelector('[data-open="credits"]').onclick=async()=>{
  const data=await allCredits
  const list=document.createElement('div')
- list.className='list'
- creditsList.forEach((file,i)=>{
-  const link=document.createElement('a'), handle=document.createElement('strong'), desc=document.createElement('small')
-  link.href=data[file].post_url
-  external(link)
-  handle.textContent='@'+data[file].author
-  desc.textContent=descriptions[i]
-  link.append(handle,desc)
-  list.append(link)
+ list.className='credits'
+ groupCredits(data).forEach(creator=>{
+  const group=document.createElement('section')
+  group.className='credit-group'
+  const heading=document.createElement('h3')
+  const profile=document.createElement('a')
+  profile.href='https://x.com/'+creator.author
+  profile.textContent='@'+creator.author
+  external(profile)
+  const count=document.createElement('span')
+  count.textContent=creator.works.length+(creator.works.length===1?' work':' works')
+  heading.append(profile,count)
+  const works=document.createElement('ul')
+  creator.works.forEach(work=>{
+   const item=document.createElement('li')
+   const link=document.createElement('a')
+   link.href=work.post_url
+   external(link)
+   if(work.thumb){
+    const thumb=document.createElement('img')
+    thumb.src='assets/'+work.thumb
+    thumb.alt=''
+    if(work.thumb_position)thumb.style.objectPosition=work.thumb_position
+    link.append(thumb)
+   }
+   const copy=document.createElement('span')
+   const place=document.createElement('strong')
+   place.textContent=work.used_in.join(', ')
+   const post=document.createElement('small')
+   post.textContent='Original post'
+   copy.append(place,post)
+   link.append(copy)
+   item.append(link)
+   works.append(item)
+  })
+  group.append(heading,works)
+  list.append(group)
  })
  $('heading').textContent='Image credits'
  $('content').replaceChildren(list)
