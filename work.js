@@ -257,7 +257,7 @@ document.getElementById('info').addEventListener('close',()=>{
  syncPreviews()
  if(!dialog.classList.contains('project'))return
  dialog.classList.remove('project','report')
- $('dialog-label').innerHTML='kalium <span>/</span> 2026'
+ $('dialog-label').innerHTML='ochna <span>/</span> 2026'
  $('content').replaceChildren()
 })
 
