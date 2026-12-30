@@ -262,10 +262,10 @@ function syncFilm(){
  playable=active
  if(!active){film.pause();return}
  if(!film.hasChildNodes()){
-  film.poster='assets/hero-loop-poster.jpg?v=2'
+  film.poster='assets/hero-loop-poster.jpg?v=3'
   for(const ext of ['webm','mp4']){
    const source=document.createElement('source')
-   source.src='assets/hero-loop.'+ext+'?v=2'
+   source.src='assets/hero-loop.'+ext+'?v=3'
    source.type='video/'+ext
    film.append(source)
   }
