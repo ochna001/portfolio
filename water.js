@@ -384,7 +384,7 @@ function travel(end,stepping=false){
  }
  const surfacing=Math.min(from,end)>=moreIndex-.01
  destination=end
- const duration=(surfacing?680:560)*Math.pow(distance,.7)
+ const duration=(surfacing?820:670)*Math.pow(distance,.7)
  function move(now){
   const t=clamp((now-start)/duration)
   // Move immediately, including on retarget, and ease into the final scene.
