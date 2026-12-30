@@ -215,7 +215,9 @@ function draw(position){
  panels.style.visibility=panelFade?'visible':'hidden'
  panels.style.pointerEvents=panelFade>.35?'auto':'none'
  $('water').style.opacity=ease(enter,.12,.78)*(1-ease(t,.04,.62))
- $('water').style.transform=`translateY(${-4*rush*calm}%) scale(${1+.04*rush*calm})`
+ // Scale from the top so the upward drift still covers the bottom edge.
+ $('water').style.transformOrigin='50% 0'
+ $('water').style.transform=`translateY(${-4*rush*calm}%) scale(${1+.06*rush*calm})`
  $('light').style.opacity=ease(t,.035,.55)
  $('light').style.transform=`translateY(${(1-ease(t,.01,.93))*51}%)`
  $('paper').style.opacity=ease(t,.26,.89)
