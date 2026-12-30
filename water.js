@@ -82,7 +82,7 @@ function layout(){
  // Fade moving project content before it reaches either navigation bar.
  const top=ink.offsetTop+ink.offsetHeight, bottom=featureStrip.offsetTop
  $('features').style.maskImage=`linear-gradient(transparent ${top}px, black ${top+12}px, black ${bottom-12}px, transparent ${bottom}px)`
- portrait=phone.matches ? frameBounds($('mobile-art').lastElementChild) : null
+ portrait=null
  setupDust()
  draw(progress)
 }
@@ -138,7 +138,7 @@ function drawShoal(enter,current,drift,reveal,t){
   let x=mix(source?source.x:width*x0,width*(pearl ? .92-.14*drift:.12+.10*drift),current)
   let y=mix(source?source.y:height*y0,height*(pearl ? .21+.53*drift:.86-.67*drift),current)
   let w=mix(source?source.size:start,start*(pearl?1.1:1.45),current)
-  const heroOpacity=pearl ? 1 : ribbon&&!portrait ? .62 : 0
+  const heroOpacity=0
   let live=heroOpacity*(1-ease(enter,.06,.8))
   if(pearl||ribbon)live+=current*(pearl ? .32:.27)
   if(reveal>0){
@@ -208,10 +208,14 @@ function draw(position){
  $('home').style.translate=`0 ${-17*rush*calm}vh`
  $('contact').style.opacity=contact
  $('contact').style.translate=`0 ${9*(1-rise)*calm}vh`
- $('mobile-art').style.opacity=1-ease(enter,.02,.38)
- $('mobile-art').style.transform=`translateY(${-38*rush*calm}%)`
- $('water').style.opacity=1-ease(enter,.02,.76)
- $('water').style.transform=`translateY(${-9*rush*calm}%) scale(${1+.09*rush*calm})`
+ $('mobile-art').style.opacity=0
+ const panels=$('panels')
+ const panelFade=1-ease(enter,.04,.62)
+ panels.style.opacity=panelFade
+ panels.style.visibility=panelFade?'visible':'hidden'
+ panels.style.pointerEvents=panelFade>.35?'auto':'none'
+ $('water').style.opacity=ease(enter,.12,.78)*(1-ease(t,.04,.62))
+ $('water').style.transform=`translateY(${-4*rush*calm}%) scale(${1+.04*rush*calm})`
  $('light').style.opacity=ease(t,.035,.55)
  $('light').style.transform=`translateY(${(1-ease(t,.01,.93))*51}%)`
  $('paper').style.opacity=ease(t,.26,.89)
@@ -223,6 +227,7 @@ function draw(position){
  const scene=Math.round(position)
  if(scene!==lastScene){
   lastScene=scene
+  document.body.classList.toggle('landing',scene===0)
   document.body.classList.toggle('surface',scene===lastIndex)
   const working=scene>0&&scene<=moreIndex
   document.body.classList.toggle('working',working)
@@ -252,32 +257,32 @@ function draw(position){
 // Only attach the movie when it can play. Small screens use the portrait pair.
 function syncFilm(){
  const allowed=!phone.matches&&!stopped&&!navigator.connection?.saveData
- const active=allowed&&!document.hidden&&progress<.77
+ const active=allowed&&!document.hidden&&progress>.28&&progress<moreIndex+1.35
  if(active===playable)return
  playable=active
  if(!active){film.pause();return}
  if(!film.hasChildNodes()){
-  film.poster='assets/hero-loop-poster.jpg'
+  film.poster='assets/hero-loop-poster.jpg?v=2'
   for(const ext of ['webm','mp4']){
    const source=document.createElement('source')
-   source.src='assets/hero-loop.'+ext
+   source.src='assets/hero-loop.'+ext+'?v=2'
    source.type='video/'+ext
    film.append(source)
   }
-  slowFilm()
+  normalFilm()
  }
  film.muted=true
- slowFilm()
- film.play().then(slowFilm).catch(()=>{})
+ normalFilm()
+ film.play().then(normalFilm).catch(()=>{})
 }
-function slowFilm(){
- film.defaultPlaybackRate=.5
- film.playbackRate=.5
+function normalFilm(){
+ film.defaultPlaybackRate=1
+ film.playbackRate=1
 }
-film.addEventListener('play',slowFilm)
-film.addEventListener('playing',slowFilm)
-film.addEventListener('loadedmetadata',slowFilm)
-film.addEventListener('ratechange',()=>{if(film.playbackRate!==.5)slowFilm()})
+film.addEventListener('play',normalFilm)
+film.addEventListener('playing',normalFilm)
+film.addEventListener('loadedmetadata',normalFilm)
+film.addEventListener('ratechange',()=>{if(film.playbackRate!==1)normalFilm()})
 // Native scroll stays under the finger. A short coast after release keeps
 // the viewport from resting between scenes.
 let waiting, touching=false, lastY=scrollY, direction=0
@@ -439,17 +444,51 @@ reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
 const allCredits=fetch('assets/credits.json').then(res=>res.json())
-const creditsList=['hero-loop.webm','moon.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','lagoon.webp']
-const descriptions=['Moon jelly film','Moon jellyfish · hero and work','Blue moon jellies · hero and work','Moon jellyfish · background','Moon jellyfish · About, work and mobile','Lavender jellyfish · about','Pink jellyfish · about','Orange jellyfish · footer']
+const creditsList=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp','hero-loop.webm','moon.webp','moon-cut.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','lagoon.webp']
+const descriptions=['Pale jellyfish · hero panel','Blue moon jellies · hero panel','Glowing jellyfish · hero panel','Moon jellyfish · hero panel','Moon jelly film · work','Moon jellyfish · work','Moon jellyfish · footer','Blue moon jellies · work','Moon jellyfish · background','Moon jellyfish · About and work','Lavender jellyfish · about','Pink jellyfish · about','Orange jellyfish · footer']
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
 }
 async function updateCredit(){
+ const sceneIndex=lastScene
  const data=await allCredits
- const movie=lastScene===0&&!phone.matches
- const scene=scenes[lastScene]
- const key=movie?'hero-loop.webm':scene==='about'?'aqua.webp':scene==='contact'?'lagoon.webp':'moon.webp'
+ if(sceneIndex!==lastScene)return
+ const scene=scenes[sceneIndex]
+ if(sceneIndex===0){
+  const files=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp']
+  const nodes=['Photos by ']
+  const seen=new Set()
+  files.forEach(file=>{
+   const entry=data[file]
+   if(seen.has(entry.author))return
+   seen.add(entry.author)
+   if(nodes.length>1)nodes.push(', ')
+   const link=document.createElement('a')
+   link.href=entry.post_url
+   link.textContent='@'+entry.author
+   external(link)
+   nodes.push(link)
+  })
+  $('byline').replaceChildren(...nodes)
+  return
+ }
+ if(scene==='contact'){
+  const nodes=['Photos by ']
+  ;['moon-cut.webp','lagoon.webp'].forEach((file,i)=>{
+   const entry=data[file]
+   if(i)nodes.push(', ')
+   const link=document.createElement('a')
+   link.href=entry.post_url
+   link.textContent='@'+entry.author
+   external(link)
+   nodes.push(link)
+  })
+  $('byline').replaceChildren(...nodes)
+  return
+ }
+ const movie=sceneIndex>0&&sceneIndex<=moreIndex&&!phone.matches
+ const key=movie?'hero-loop.webm':scene==='about'?'aqua.webp':'moon.webp'
  const entry=data[key]
  const link=document.createElement('a')
  link.href=entry.post_url
