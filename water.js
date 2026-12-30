@@ -1,0 +1,509 @@
+const $ = id => document.getElementById(id)
+const phone = matchMedia('(max-aspect-ratio:9/10), (max-width:660px) and (orientation:portrait)')
+const reduced = matchMedia('(prefers-reduced-motion:reduce)')
+const film = $('film')
+const scrollLimit = () => Math.max(1,document.documentElement.scrollHeight-innerHeight)
+const clamp = x => Math.min(1,Math.max(0,x))
+const scenes = ['home',...featured.map(p=>p.id),'more','about','contact']
+const nextLabels = ['Explore work',...featured.map((_,i)=>i===featured.length-1?'More work':'Next project'),'About me','Scroll to surface','Back to top']
+const lastIndex = scenes.length-1
+document.body.style.setProperty('--stops',lastIndex)
+const sceneHeight = () => scrollLimit()/lastIndex
+const scrollPosition = () => lastIndex*clamp(scrollY/scrollLimit())
+const mix = (a,b,t) => a+(b-a)*t
+function ease(x,a,b){
+ const t=clamp((x-a)/(b-a))
+ return t*t*(3-2*t)
+}
+const grain = document.querySelector('.grain')
+const ink = document.querySelector('header')
+const rail = document.querySelector('.rail')
+const hint = $('dive').querySelector('span')
+let stopped = reduced.matches
+let progress = 0, frame = 0, easedScroll = 0, lastScene, portrait
+let width, height, viewport, playable = false
+const media = ['mist','pearl','ribbon','rose'].map(id=>{
+ const node=$(id)
+ return {id,node,photo:node.querySelector('.live'),paint:node.querySelector('.pigment')}
+})
+
+// The same photographs move between compositions. Position each
+// by the centre of its bell, independently of the length of its tentacles.
+// Numbers are starting and ending x/y fractions, width in vh, bell x/y, and tint strength.
+const desktop = {
+ mist:   [.30,.88,47, .483,.5,36, .59,.205,.43],
+ pearl:  [.831,.365,60, .653,.46,46, .45,.314,.46],
+ ribbon: [.559,.25,45, .816,.477,31, .455,.16,.44],
+ rose:   [.99,.79,38, .925,.615,26, .547,.307,.45]
+}
+const mobile = {
+ mist:   [.05,1.02,27, .155,.648,23, .59,.205,.44],
+ pearl:  [.735,.28,34, .45,.62,28, .45,.314,.46],
+ ribbon: [.23,.35,28, .739,.634,20, .455,.16,.43],
+ rose:   [.92,.93,21, .928,.70,15, .547,.307,.45]
+}
+const features=featured.map(p=>$(p.id))
+const moreIndex=scenes.indexOf('more')
+const deck=[...features,$('more')]
+const profilePhoto=$('about-photo')
+const bioDetails=$('bio').querySelectorAll('p,.actions')
+let moonStart
+
+function frameBounds(node){
+ const x=node.offsetLeft+node.offsetParent.offsetLeft
+ const y=node.offsetTop+node.offsetParent.offsetTop
+ return {
+  x:x+node.offsetWidth*.48,y:y+node.offsetHeight*.34,
+  size:Math.min(node.offsetWidth*1.42,node.offsetHeight*.92),
+  clip:[y,width-x-node.offsetWidth,height-y-node.offsetHeight,x]
+ }
+}
+function layout(){
+ width=$('ocean').clientWidth
+ height=$('ocean').clientHeight
+ viewport = phone.matches ? mobile : desktop
+ const unit = (phone.matches ? Math.min(height,width*2.14) : Math.min(height*1.1,width*.66))/100
+ for(const fish of media){
+  const d=viewport[fish.id]
+  fish.start=d[2]*Math.min(height/100,unit)
+  fish.end=d[5]*unit
+  fish.node.style.width=fish.start+'px'
+  fish.node.style.transformOrigin=d[6]*100+'% '+d[7]*100+'%'
+ }
+ // Anchor the moon to the preview itself, excluding its caption. Read layout
+ // only on resize so scrolling never resizes or recrops the photograph.
+ const preview=$('samples'), screen=preview.querySelector('.sample-screen')
+ const frame=$('portrait-frame')
+ moonStart={
+  x:preview.offsetParent.offsetLeft+preview.offsetLeft+preview.offsetWidth/2-frame.offsetLeft-frame.offsetWidth*.36,
+  y:preview.offsetParent.offsetTop+preview.offsetTop+screen.offsetTop+screen.offsetHeight/2-frame.offsetTop-frame.offsetHeight/2,
+  scale:clamp(Math.min(preview.offsetWidth/frame.offsetWidth,screen.offsetHeight/frame.offsetHeight)*1.12)
+ }
+ // Fade moving project content before it reaches either navigation bar.
+ const top=ink.offsetTop+ink.offsetHeight, bottom=featureStrip.offsetTop
+ $('features').style.maskImage=`linear-gradient(transparent ${top}px, black ${top+12}px, black ${bottom-12}px, transparent ${bottom}px)`
+ portrait=phone.matches ? frameBounds($('mobile-art').lastElementChild) : null
+ setupDust()
+ draw(progress)
+}
+
+// Both scroll directions use the same positions, including mid-gesture reversals.
+function drawProfile(reveal,t){
+ const narrow=phone.matches
+ const emerge=ease(reveal,.08,narrow ? .79:.91)
+ const lift=ease(t,0,.76)
+ const bio=ease(reveal,narrow ? .44:.29,narrow ? .76:.65)
+ const leave=ease(t,.065,.47)
+ $('bio').style.opacity=bio*(1-leave)
+ $('bio').style.translate=`0 ${(1-bio)*6.5-leave*7}vh`
+ bioDetails.forEach((row,i)=>{
+  const ready=ease(reveal,(narrow ? .57:.41)+i*.055,.82+i*.065)
+  row.style.opacity=ready
+  row.style.translate=`0 ${(1-ready)*14}px`
+ })
+ $('glow').style.opacity=ease(reveal,.06,.91)*(1-ease(t,.32,.81))
+ const visible=ease(reveal,.10,.54)*(1-ease(t,.09,.63))
+ profilePhoto.style.opacity=visible
+ if(!visible)return
+ const arc=Math.sin(Math.PI*emerge)
+ const dx=moonStart.x*(1-emerge)+width*(.045*arc+.07*lift)
+ const dy=moonStart.y*(1-emerge)-height*(.055*arc+(narrow ? .34:.55)*lift)
+ const scale=mix(moonStart.scale,1,emerge)+.12*lift
+ profilePhoto.style.transform=`translate3d(${dx}px,${dy}px,0) scale(${scale}) rotate(${-6*(1-emerge)+8*lift}deg)`
+}
+
+// Each bell follows its own arc toward the surface. The pale jellyfish
+// below the project preview stays in the water all the way to Contact.
+// Entries: start x/y, relative size, sideways drift, first/last movement.
+const ascent={
+ pearl:  [.91,.83,.88,-.032,0,1],
+ ribbon: [1.04,.76,.81, .016,.06,.95],
+ mist:   [.37,.97,.86, .026,.02,.93],
+ rose:   [1.01,.93,.78,-.016,.16,1]
+}
+const phoneAscent={
+ pearl:  [.93,.87,.85,-.038,0,1],
+ ribbon: [1.01,.80,.83, .047,.07,.94],
+ mist:   [.02,.90,.92, .024,.03,.95],
+ rose:   [1.04,.98,.85,-.014,.14,1]
+}
+function drawShoal(enter,current,drift,reveal,t){
+ for(const {node,id,photo,paint,start,end} of media){
+  const [x0,y0,,x1,y1,,ax,ay,alpha]=viewport[id]
+  const pearl=id==='pearl', ribbon=id==='ribbon'
+  const [sx,sy,size,driftX,begin,finish]=(phone.matches?phoneAscent:ascent)[id]
+  const path=ease(t,begin,finish)
+  const bend=Math.sin(Math.PI*path)
+  const source=pearl&&portrait?portrait:null
+  let x=mix(source?source.x:width*x0,width*(pearl ? .92-.14*drift:.12+.10*drift),current)
+  let y=mix(source?source.y:height*y0,height*(pearl ? .21+.53*drift:.86-.67*drift),current)
+  let w=mix(source?source.size:start,start*(pearl?1.1:1.45),current)
+  const heroOpacity=pearl ? 1 : ribbon&&!portrait ? .62 : 0
+  let live=heroOpacity*(1-ease(enter,.06,.8))
+  if(pearl||ribbon)live+=current*(pearl ? .32:.27)
+  if(reveal>0){
+   if(ribbon&&!t){
+    const lift=ease(reveal,0,.82)
+    x=width*(.22-.12*lift)
+    y=height*(.19-.36*lift)
+    w=start*(1.45-.33*lift)
+    live=.27*(1-ease(reveal,0,.61))
+   }else{
+    const settle=ease(reveal,0,1)
+    const grow=mix(1.1,size,settle)
+    x=width*(mix(mix(.78,sx,settle),x1,path)+driftX*bend)
+    y=height*(mix(mix(.74,sy,settle),y1,path)-.041*bend)
+    w=mix(start*grow,end,path)
+    const shade=pearl?mix(.32,.085,settle):0
+    const strength=pearl ? .75:ribbon ? .49:.4
+    live=mix(shade,strength,ease(t,begin,.42))*(1-ease(t,.36,.70))
+   }
+  }
+  node.style.transform=`translate3d(${x}px,${y}px,0) translate(${-ax*100}%,${-ay*100}%) scale(${w/start}) rotate(${driftX*170*bend}deg)`
+  if(photo)photo.style.opacity=live
+  paint.style.opacity=alpha*ease(t,.21+begin,.67+begin*.8)
+ }
+}
+
+function draw(position){
+ if(stopped)position=Math.round(position)
+ const enter=clamp(position), reveal=clamp(position-moreIndex), t=clamp(position-moreIndex-1)
+ drawProfile(reveal,t)
+ const current=ease(position,.09,.85)*(1-ease(reveal,.12,.94))
+ const drift=clamp((position-1)/(moreIndex-1))
+ $('current').style.opacity=current
+ $('current').style.translate=`0 ${-10*drift}%`
+ const initial=portrait?1-ease(enter,.03,.34):0
+ $('aperture').style.clipPath=initial ? `inset(${portrait.clip.map(n=>n*initial+'px').join(' ')} round ${portrait.radius*initial}px)` : 'none'
+ $('aperture').style.backgroundColor=`rgba(1,4,16,${.94*initial})`
+ deck.forEach((page,i)=>{
+  const d=position-i-1
+  const distance=Math.abs(d)
+  const leavingIndex=page===$('more')&&d>0
+  // Let consecutive showcases overlap slightly while the outgoing title clears.
+  const betweenFeatures=position>1 && position<features.length
+  const alpha=leavingIndex?1-ease(distance,.035,.395):1-ease(distance,.10,betweenFeatures ? .66 : .61)
+  if(page===$('more')){
+   const exit=ease(reveal,0,.44)
+   page.firstElementChild.style.translate=`0 ${-exit*(phone.matches?7:height*.045)}px`
+   page.lastElementChild.style.transform=`translateY(${-exit*2}vh) scale(${1-exit*.11})`
+  }
+  page.style.opacity=alpha
+  page.style.visibility=alpha?'visible':'hidden'
+  if(!alpha)return
+  const shift=page===$('more') ? Math.max(0,-d)*12 : -d*47
+  page.style.translate=`0 ${shift}vh`
+  if(i<features.length){
+   page.firstElementChild.style.opacity=1-ease(distance,.18,.48)
+   page.firstElementChild.style.translate=`0 ${-d*8}vh`
+   page.lastElementChild.style.scale=1-.1*distance
+  }
+ })
+ featureStrip.style.opacity=ease(enter,.48,.92)*(1-ease(position,moreIndex-.96,moreIndex-.42))
+ const rush=ease(enter,0,.94), rise=ease(t,.34,.95)
+ const intro=1-ease(enter,.02,.39), contact=ease(t,.46,.83)
+ const calm=stopped ? 0 : 1
+ $('home').style.opacity=intro
+ $('home').style.translate=`0 ${-17*rush*calm}vh`
+ $('contact').style.opacity=contact
+ $('contact').style.translate=`0 ${9*(1-rise)*calm}vh`
+ $('mobile-art').style.opacity=1-ease(enter,.02,.38)
+ $('mobile-art').style.transform=`translateY(${-38*rush*calm}%)`
+ $('water').style.opacity=1-ease(enter,.02,.76)
+ $('water').style.transform=`translateY(${-9*rush*calm}%) scale(${1+.09*rush*calm})`
+ $('light').style.opacity=ease(t,.035,.55)
+ $('light').style.transform=`translateY(${(1-ease(t,.01,.93))*51}%)`
+ $('paper').style.opacity=ease(t,.26,.89)
+ $('dust').style.opacity=(1-ease(t,.19,.75))*.84
+ grain.style.mixBlendMode=t<.56?'soft-light':'multiply'
+ grain.style.opacity=t<.56 ? .35*(1-ease(t,.3,.56)):.12*ease(t,.56,.9)
+ drawShoal(enter,current,drift,reveal,t)
+ const scene=Math.round(position)
+ if(scene!==lastScene){
+  lastScene=scene
+  document.body.classList.toggle('surface',scene===lastIndex)
+  const working=scene>0&&scene<=moreIndex
+  document.body.classList.toggle('working',working)
+  scenes.forEach((id,i)=>$(id).inert=i!==scene)
+  featureStrip.inert=!working||scene===moreIndex
+  document.querySelectorAll('nav a').forEach(link=>{
+   const target=working&&!featureStrip.contains(link)?'work':scenes[scene]
+   if(link.hash==='#'+target)link.setAttribute('aria-current','location')
+   else link.removeAttribute('aria-current')
+  })
+  syncPreviews()
+  $('dive').href='#'+scenes[(scene+1)%scenes.length]
+  hint.textContent=nextLabels[scene]
+  updateCredit()
+ }
+ // The light reaches the bottom controls before it reaches the masthead.
+ ink.style.color=`color-mix(in srgb, var(--ink) ${100*ease(t,.52,.61)}%, var(--cream))`
+ rail.style.color=`color-mix(in srgb, var(--ink) ${100*ease(t,.37,.45)}%, var(--cream))`
+ $('dive').querySelector('svg').style.transform=`rotate(${90-180*ease(t,.4,.63)}deg)`
+ const changing=Math.min(Math.abs(reveal-.5),Math.abs(t-.5))
+ hint.style.opacity=ease(changing,0,.135)
+ $('byline').style.opacity=.85*ease(changing,0,.135)
+ if(!dustFrame&&!stopped&&t<=.77)dustFrame=requestAnimationFrame(particles)
+ syncFilm()
+}
+
+// Only attach the movie when it can play. Small screens use the portrait pair.
+function syncFilm(){
+ const allowed=!phone.matches&&!stopped&&!navigator.connection?.saveData
+ const active=allowed&&!document.hidden&&progress<.77
+ if(active===playable)return
+ playable=active
+ if(!active){film.pause();return}
+ if(!film.hasChildNodes()){
+  film.poster='assets/kyoto_poster.jpg'
+  for(const ext of ['webm','mp4']){
+   const source=document.createElement('source')
+   source.src='assets/kyoto.'+ext
+   source.type='video/'+ext
+   film.append(source)
+  }
+ }
+ film.muted=true
+ film.play().catch(()=>{})
+}
+// Native scroll stays under the finger. A short coast after release keeps
+// the viewport from resting between scenes.
+let waiting, touching=false, lastY=scrollY, direction=0
+function coast(){
+ clearTimeout(waiting)
+ if(touching||easedScroll||dialog.open||gallery.open)return
+ const position=scrollPosition()
+ const near=Math.round(position)
+ const distance=Math.abs(position-near)*sceneHeight()
+ if(distance<1)return
+ const end=distance<Math.min(38,.04*scrollLimit()) ? near :
+  direction>0 ? Math.ceil(position) : Math.floor(position)
+ waiting=setTimeout(()=>travel(end,true),175)
+}
+addEventListener('touchstart',()=>{touching=true;clearTimeout(waiting)},{passive:true})
+for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{touching=false;coast()})
+addEventListener('scroll',()=>{
+ if(scrollY!==lastY)direction=Math.sign(scrollY-lastY)
+ lastY=scrollY
+ coast()
+},{passive:true})
+function requestPaint(){
+ if(!frame)frame=requestAnimationFrame(follow)
+}
+let lastTime=0
+function follow(now){
+ const dt=Math.min(95,now-lastTime||16)
+ lastTime=now
+ const target=scrollPosition()
+ // Cap large wheel events so a full page flick still shows the colour change.
+ const distance=target-progress
+ const step=Math.min(dt/(touching?340:590),Math.abs(distance)*(1-Math.exp(-dt/86)))
+ progress=stopped||Math.abs(distance)<.0008 ? target : progress+Math.sign(distance)*step
+ draw(progress)
+ frame=progress===target?0:requestAnimationFrame(follow)
+}
+addEventListener('scroll',requestPaint,{passive:true})
+addEventListener('resize',()=>{
+ if(!touching&&!frame&&!easedScroll)window.scrollTo(0,lastScene*sceneHeight())
+ layout()
+ requestPaint()
+})
+document.addEventListener('visibilitychange',()=>{syncFilm();syncPreviews()})
+function cancelTrip(){
+ clearTimeout(waiting)
+ cancelAnimationFrame(easedScroll)
+ easedScroll=0
+}
+for(const event of ['wheel','touchstart'])addEventListener(event,cancelTrip,{passive:true})
+addEventListener('keydown',e=>{
+ if(['ArrowUp','ArrowDown'].includes(e.key))cancelTrip()
+})
+// Accelerate for the first fifth and mirror that ramp on arrival.
+function glide(t){
+ if(t<.2)return t*t/.32
+ if(t>.8)return 1-(1-t)**2/.32
+ return (t-.1)/.8
+}
+function travel(end,settling=false){
+ cancelTrip()
+ const from=scrollY, to=end*sceneHeight(), start=performance.now()
+ // A direct navigation jump should not play all the intervening projects.
+ if(stopped||(!settling&&Math.abs(progress-end)>1.15)){
+  const jump=()=>{
+   cancelAnimationFrame(frame)
+   frame=0
+   window.scrollTo(0,to)
+   progress=end
+   draw(end)
+  }
+  if(!stopped&&document.startViewTransition)document.startViewTransition(jump)
+  else jump()
+  return
+ }
+ const surfacing=Math.min(from/sceneHeight(),end)>=moreIndex-.01
+ const duration=(surfacing?1080:910)*Math.sqrt(Math.abs(to-from)/sceneHeight())
+ function move(now){
+  const t=duration?clamp((now-start)/duration):1
+  const phase=surfacing?glide(t):ease(t,0,1)
+  window.scrollTo(0,mix(from,to,phase))
+  if(t<1)easedScroll=requestAnimationFrame(move)
+  else easedScroll=0
+ }
+ move(start)
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+ a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey)return
+  e.preventDefault()
+  travel(scenes.indexOf(a.hash.slice(1)))
+ })
+})
+document.querySelectorAll('a[href^="#"],.feature button,.sample,[data-project],#skills-link').forEach(a=>{
+ // A tap just after a fling can lose its compatibility click on mobile.
+ let press
+ a.addEventListener('touchstart',e=>{
+  press=e.touches.length===1 ? e.touches[0] : null
+ },{passive:true})
+ a.addEventListener('touchend',e=>{
+  const up=e.changedTouches[0]
+  if(!press||!e.cancelable||Math.hypot(press.clientX-up.clientX,press.clientY-up.clientY)>9)return
+  e.preventDefault()
+  a.click()
+ },{passive:false})
+})
+addEventListener('keydown',e=>{
+ if(dialog.open||gallery.open||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('button,a')&&e.key===' ')return
+ if(['Home','End','PageUp','PageDown',' '].includes(e.key)){
+  e.preventDefault()
+  const step=e.key==='PageUp'||e.shiftKey?-1:1
+  travel(e.key==='Home'?0:e.key==='End'?lastIndex:Math.max(0,Math.min(lastIndex,lastScene+step)))
+ }
+})
+
+const canvas=$('dust'), ctx=canvas.getContext('2d')
+let motes=[],dustFrame=0,lastTick=0
+function setupDust(){
+ canvas.width=width
+ canvas.height=height
+ motes=Array.from({length:Math.min(94,width/14)},()=>({
+  x:Math.random()*width,y:Math.random()*height,r:.35+Math.random()*1.15,s:.01+Math.random()*.015
+ }))
+}
+function particles(time){
+ if(stopped||progress>lastIndex-.23){
+  dustFrame=0
+  ctx.clearRect(0,0,width,height)
+  return
+ }
+ dustFrame=requestAnimationFrame(particles)
+ if(time-lastTick<32)return
+ const delta=Math.min(time-lastTick,50)
+ lastTick=time
+ ctx.clearRect(0,0,width,height)
+ for(const m of motes){
+  m.y-=delta*m.s*.35
+  if(m.y<0)m.y=height
+  ctx.beginPath()
+  ctx.fillStyle='rgba(210,223,255,'+(.37+.24*Math.sin(time*.0009+m.x))+')'
+  ctx.arc(m.x+Math.sin(time*.00032+m.y*.003)*10,m.y,m.r,0,Math.PI*2)
+  ctx.fill()
+ }
+}
+function setMotion(off){
+ cancelTrip()
+ stopped=off
+ syncFilm()
+ syncPreviews()
+ if(!off)coast()
+ document.body.classList.toggle('still',off)
+ const label=off?'Play motion':'Pause motion'
+ $('motion').setAttribute('aria-label',label)
+ $('motion').title=label
+ $('motion').querySelector('use').setAttribute('href',off?'#play':'#pause')
+ requestPaint()
+}
+$('motion').onclick=()=>setMotion(!stopped)
+reduced.addEventListener('change',()=>setMotion(reduced.matches))
+
+const dialog=$('info')
+const allCredits=fetch('assets/credits.json').then(res=>res.json())
+const creditsList=['kyoto.webm','pearl.webp','ribbon.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp']
+const descriptions=['Aquarium film','White jellyfish · hero, work and footer','Blue jellyfish · hero, work and footer','Moon jellyfish · background','Moon jellyfish · About, work and mobile','Lavender jellyfish · footer','Pink jellyfish · footer']
+function external(a){
+ a.target='_blank'
+ a.rel='noopener noreferrer'
+}
+async function updateCredit(){
+ const data=await allCredits
+ const movie=lastScene===0&&!phone.matches
+ const entry=data[movie?'kyoto.webm':scenes[lastScene]==='about'?'aqua.webp':'pearl.webp']
+ const link=document.createElement('a')
+ link.href=entry.post_url
+ link.textContent='@'+entry.author
+ external(link)
+ $('byline').replaceChildren(movie?'Film by ':'Photo by ',link)
+}
+function showInfo(){
+ dialog.showModal()
+ $('dialog-body').scrollTop=0
+ syncPreviews()
+}
+document.querySelector('[data-open="credits"]').onclick=async()=>{
+ const data=await allCredits
+ const list=document.createElement('div')
+ list.className='list'
+ creditsList.forEach((file,i)=>{
+  const link=document.createElement('a'), handle=document.createElement('strong'), desc=document.createElement('small')
+  link.href=data[file].post_url
+  external(link)
+  handle.textContent='@'+data[file].author
+  desc.textContent=descriptions[i]
+  link.append(handle,desc)
+  list.append(link)
+ })
+ $('heading').textContent='Image credits'
+ $('content').replaceChildren(list)
+ cancelTrip()
+ showInfo()
+}
+$('skills-link').onclick=()=>{
+ cancelTrip()
+ $('heading').textContent='Skills & tools'
+ $('content').replaceChildren($('skill-list').content.cloneNode(true))
+ dialog.classList.add('skills')
+ showInfo()
+}
+dialog.addEventListener('close',()=>dialog.classList.remove('skills'))
+document.querySelectorAll('[data-project]').forEach(btn=>{
+ const i=projects.findIndex(project=>(project.repo||project.id)===btn.dataset.project)
+ btn.onclick=()=>openProject(projects[i],i)
+})
+document.querySelectorAll('.social a').forEach(external)
+$('dismiss').onclick=()=>dialog.close()
+dialog.onclose=coast
+dialog.onclick=e=>{
+ const r=dialog.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+}
+let feedback
+$('copy-mail').onclick=async()=>{
+ const email=document.querySelector('.address a')
+ try{
+  await navigator.clipboard.writeText(email.textContent)
+  $('feedback').textContent='Email copied'
+ }catch{
+  const range=document.createRange()
+  range.selectNodeContents(email)
+  getSelection().removeAllRanges()
+  getSelection().addRange(range)
+  $('feedback').textContent='Email selected'
+ }
+ clearTimeout(feedback)
+ feedback=setTimeout(()=>$('feedback').textContent='',2000)
+}
+const linkedScene=scenes.indexOf(location.hash.slice(1))
+if(linkedScene>=0)window.scrollTo(0,linkedScene*sceneHeight())
+progress=scrollPosition()
+layout()
+document.fonts.ready.then(layout)
+setMotion(stopped)
