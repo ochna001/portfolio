@@ -20,7 +20,7 @@ const ink = document.querySelector('header')
 const rail = document.querySelector('.rail')
 const hint = $('dive').querySelector('span')
 let stopped = reduced.matches
-let progress = 0, frame = 0, easedScroll = 0, lastScene, portrait
+let progress = 0, easedScroll = 0, lastScene, portrait
 let width, height, viewport, playable = false
 const media = ['mist','pearl','ribbon','rose'].map(id=>{
  const node=$(id)
@@ -287,90 +287,107 @@ film.addEventListener('play',normalFilm)
 film.addEventListener('playing',normalFilm)
 film.addEventListener('loadedmetadata',normalFilm)
 film.addEventListener('ratechange',()=>{if(film.playbackRate!==1)normalFilm()})
-// Native scroll stays under the finger. A short coast after release keeps
-// the viewport from resting between scenes.
-let waiting, touching=false, lastY=scrollY, direction=0
-function coast(){
- clearTimeout(waiting)
- if(touching||easedScroll||dialog.open||gallery.open)return
- const position=scrollPosition()
- const near=Math.round(position)
- const distance=Math.abs(position-near)*sceneHeight()
- if(distance<1)return
- const end=distance<Math.min(38,.04*scrollLimit()) ? near :
-  direction>0 ? Math.ceil(position) : Math.floor(position)
- waiting=setTimeout(()=>travel(end,true),175)
+// One gesture owns one adjacent scene. A trackpad's momentum can outlast
+// the animation, so keep measuring the gap even while input is locked.
+const wheelQuietMs=200
+let lastWheel=-Infinity
+function stepScene(direction){
+ if(easedScroll||dialog.open||gallery.open)return
+ const end=lastScene+direction
+ if(end>=0&&end<=lastIndex)travel(end)
 }
-addEventListener('touchstart',()=>{touching=true;clearTimeout(waiting)},{passive:true})
-for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{touching=false;coast()})
-addEventListener('scroll',()=>{
- if(scrollY!==lastY)direction=Math.sign(scrollY-lastY)
- lastY=scrollY
- coast()
+addEventListener('wheel',e=>{
+ if(e.defaultPrevented||dialog.open||gallery.open||e.ctrlKey||e.metaKey||!e.deltaY||window.visualViewport?.scale>1)return
+ e.preventDefault()
+ if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+ // Count quiet time after processing the last input, even on a busy first paint.
+ const fresh=e.timeStamp-lastWheel>wheelQuietMs
+ lastWheel=performance.now()
+ if(fresh)stepScene(Math.sign(e.deltaY))
+},{passive:false})
+
+// Wait for a short vertical drag to distinguish a swipe from a tap.
+// Listen on the scene layer only so dialog content keeps native scrolling.
+const ocean=$('ocean')
+let swipe=null
+ocean.addEventListener('touchstart',e=>{
+ const point=e.touches[0]
+ swipe=e.touches.length===1&&!(window.visualViewport?.scale>1)
+  ? {x:point.clientX,y:point.clientY,used:!!easedScroll} : null
 },{passive:true})
-function requestPaint(){
- if(!frame)frame=requestAnimationFrame(follow)
+function checkSwipe(point){
+ const dx=point.clientX-swipe.x, dy=swipe.y-point.clientY
+ if(swipe.used||Math.abs(dy)<10||Math.abs(dx)>Math.abs(dy))return
+ swipe.used=true
+ stepScene(Math.sign(dy))
 }
-let lastTime=0
-function follow(now){
- const dt=Math.min(95,now-lastTime||16)
- lastTime=now
- const target=scrollPosition()
- // Cap large wheel events so a full page flick still shows the colour change.
- const distance=target-progress
- const step=Math.min(dt/(touching?340:590),Math.abs(distance)*(1-Math.exp(-dt/86)))
- progress=stopped||Math.abs(distance)<.0008 ? target : progress+Math.sign(distance)*step
- draw(progress)
- frame=progress===target?0:requestAnimationFrame(follow)
+ocean.addEventListener('touchmove',e=>{
+ if(!swipe||e.touches.length!==1||!e.cancelable)return
+ e.preventDefault()
+ checkSwipe(e.touches[0])
+},{passive:false})
+ocean.addEventListener('touchend',e=>{
+ // Short swipes can end before the browser sends a touchmove.
+ if(swipe&&!e.touches.length&&e.cancelable&&!e.defaultPrevented){
+  checkSwipe(e.changedTouches[0])
+  if(swipe.used)e.preventDefault()
+ }
+ swipe=null
+},{passive:false})
+ocean.addEventListener('touchcancel',()=>{swipe=null},{passive:true})
+
+// The scene animation drives both rendering and the browser scroll position.
+// Ignore our own scroll events, including fractional pixel rounding.
+function paintPosition(position){
+ progress=position
+ window.scrollTo(0,position*sceneHeight())
+ draw(position)
 }
-addEventListener('scroll',requestPaint,{passive:true})
+function coast(){
+ if(easedScroll||dialog.open||gallery.open||window.visualViewport?.scale>1)return
+ const position=scrollPosition()
+ if(Math.abs(position-progress)*sceneHeight()>=1){
+  stepScene(Math.sign(position-progress))
+ }else if(progress!==lastScene){
+  travel(lastScene)
+ }
+}
+addEventListener('scroll',coast,{passive:true})
 addEventListener('resize',()=>{
- if(!touching&&!frame&&!easedScroll)window.scrollTo(0,lastScene*sceneHeight())
  layout()
- requestPaint()
+ window.scrollTo(0,progress*sceneHeight())
 })
 document.addEventListener('visibilitychange',()=>{syncFilm();syncPreviews()})
 function cancelTrip(){
- clearTimeout(waiting)
  cancelAnimationFrame(easedScroll)
  easedScroll=0
 }
-for(const event of ['wheel','touchstart'])addEventListener(event,cancelTrip,{passive:true})
-addEventListener('keydown',e=>{
- if(['ArrowUp','ArrowDown'].includes(e.key))cancelTrip()
-})
 // Accelerate for the first fifth and mirror that ramp on arrival.
 function glide(t){
  if(t<.2)return t*t/.32
  if(t>.8)return 1-(1-t)**2/.32
  return (t-.1)/.8
 }
-function travel(end,settling=false){
+function travel(end){
  cancelTrip()
- const from=scrollY, to=end*sceneHeight(), start=performance.now()
+ const from=progress, start=performance.now()
  // A direct navigation jump should not play all the intervening projects.
- if(stopped||(!settling&&Math.abs(progress-end)>1.15)){
-  const jump=()=>{
-   cancelAnimationFrame(frame)
-   frame=0
-   window.scrollTo(0,to)
-   progress=end
-   draw(end)
-  }
+ if(stopped||Math.abs(from-end)>1.15){
+  const jump=()=>paintPosition(end)
   if(!stopped&&document.startViewTransition)document.startViewTransition(jump)
   else jump()
   return
  }
- const surfacing=Math.min(from/sceneHeight(),end)>=moreIndex-.01
- const duration=(surfacing?1080:910)*Math.sqrt(Math.abs(to-from)/sceneHeight())
+ const surfacing=Math.min(from,end)>=moreIndex-.01
+ const duration=(surfacing?1080:910)*Math.sqrt(Math.abs(end-from))
  function move(now){
   const t=duration?clamp((now-start)/duration):1
   const phase=surfacing?glide(t):ease(t,0,1)
-  window.scrollTo(0,mix(from,to,phase))
-  if(t<1)easedScroll=requestAnimationFrame(move)
-  else easedScroll=0
+  paintPosition(t===1?end:mix(from,end,phase))
+  easedScroll=t<1?requestAnimationFrame(move):0
  }
- move(start)
+ if(duration)easedScroll=requestAnimationFrame(move)
+ else paintPosition(end)
 }
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
  a.addEventListener('click',e=>{
@@ -387,17 +404,18 @@ document.querySelectorAll('a[href^="#"],.feature button,.sample,[data-project],#
  },{passive:true})
  a.addEventListener('touchend',e=>{
   const up=e.changedTouches[0]
-  if(!press||!e.cancelable||Math.hypot(press.clientX-up.clientX,press.clientY-up.clientY)>9)return
+  if(!press||swipe?.used||!e.cancelable||Math.hypot(press.clientX-up.clientX,press.clientY-up.clientY)>9)return
   e.preventDefault()
   a.click()
  },{passive:false})
 })
 addEventListener('keydown',e=>{
  if(dialog.open||gallery.open||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('button,a')&&e.key===' ')return
- if(['Home','End','PageUp','PageDown',' '].includes(e.key)){
+ if(['Home','End','PageUp','PageDown','ArrowUp','ArrowDown',' '].includes(e.key)){
   e.preventDefault()
-  const step=e.key==='PageUp'||e.shiftKey?-1:1
-  travel(e.key==='Home'?0:e.key==='End'?lastIndex:Math.max(0,Math.min(lastIndex,lastScene+step)))
+  if(e.repeat)return
+  if(e.key==='Home'||e.key==='End')travel(e.key==='Home'?0:lastIndex)
+  else stepScene(e.key==='PageUp'||e.key==='ArrowUp'||(e.key===' '&&e.shiftKey)?-1:1)
  }
 })
 
@@ -435,13 +453,12 @@ function setMotion(off){
  stopped=off
  syncFilm()
  syncPreviews()
- if(!off)coast()
+ paintPosition(lastScene)
  document.body.classList.toggle('still',off)
  const label=off?'Play motion':'Pause motion'
  $('motion').setAttribute('aria-label',label)
  $('motion').title=label
  $('motion').querySelector('use').setAttribute('href',off?'#play':'#pause')
- requestPaint()
 }
 $('motion').onclick=()=>setMotion(!stopped)
 reduced.addEventListener('change',()=>setMotion(reduced.matches))
