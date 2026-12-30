@@ -134,7 +134,8 @@ dialog p{margin:1em 0;color:#e1e3f4}
  #panels figure:nth-child(n+3) .badge{top:8px}
  .brand{font-size:clamp(22px,6vw,28px)}
  header, .rail{left:4.5vw;right:4.5vw}
- nav{gap:3.2vw;font-size:clamp(12px,3.3vw,16px)}
+ nav{gap:3.2vw;font-size:clamp(12px,3.3vw,16px);flex-wrap:nowrap}
+ nav a,nav [data-open="credits"]{white-space:nowrap}
  nav .circle{height:33px;width:33px}
  #home{top:auto;bottom:max(22px,calc(env(safe-area-inset-bottom) + 54px));left:4.5vw;right:4.5vw;max-width:none}
  h1,h2{font-size:min(14vw,7.25svh);line-height:.98;margin:.22em 0}
@@ -161,6 +162,13 @@ dialog p{margin:1em 0;color:#e1e3f4}
  }
  @media(max-height:560px){
   #home h1{font-size:7.4svh}
+ }
+ @media(max-width:360px){
+  header,.rail{left:3.2vw;right:3.2vw}
+  .brand{font-size:18px}
+  nav{gap:7px;font-size:11px}
+  nav .circle{width:30px;height:30px}
+  .badge{font-size:9px}
  }
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
