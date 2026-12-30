@@ -17,7 +17,7 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 #art,#depth,#water,#paper,#light,.grain,#dust{position:absolute;inset:0;pointer-events:none}
 #art{z-index:-1;overflow:hidden}
 #depth{background:radial-gradient(ellipse at 70% 65%,#121b4a 0%,#060c1e 44%,#040712 86%)}
-#water{isolation:isolate;opacity:0}
+#water{isolation:isolate;opacity:0;transform-origin:50% 0}
 #film,.shoal{position:absolute;object-fit:cover}
 #film{background:url(assets/hero-loop-poster.jpg?v=3) center/cover;inset:0;width:100%;height:100%;opacity:.7;object-position:50% 46%;mix-blend-mode:normal;filter:brightness(.68) contrast(1.35) saturate(1.08)}
 #panels{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);z-index:0;background:#02040c}
@@ -83,10 +83,16 @@ h1 i,h2 i{letter-spacing:-.025em}
 #home .role{margin:0 0 .7em;font:500 clamp(11px,.9vw,14px)/1.2 DM,Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#e7e9f4}
 #home p{max-width:28em;font-size:clamp(15px,1.15vw,20px);line-height:1.45;color:#e2e4f1;text-wrap:pretty;letter-spacing:-.018em}
 .actions{gap:1.4em;margin-top:clamp(16px,2.6svh,28px)}
-.primary{border-radius:99px;background:var(--cream);color:#101326;min-height:3.2em;font-weight:600;padding-inline:1.8em;transition:background .3s,transform .3s}
+.primary{border-radius:99px;background:var(--cream);color:#101326;min-height:3.2em;font-weight:600;padding-inline:1.8em;transition:background .3s,transform .3s;cursor:pointer}
 .primary:hover{background:white;transform:translateY(-2px);text-decoration:none}
+.primary:active{background:#efe6d2;transform:translateY(0)}
 .primary:focus-visible{outline-color:var(--cream)}
-.actions a,.social a{gap:.55em;min-height:44px}
+.actions a,.social a{gap:.55em;min-height:44px;cursor:pointer}
+#home .actions a{position:relative;z-index:1;min-width:44px;min-height:44px;touch-action:manipulation}
+#home .actions a:not(.primary){padding:10px 14px;margin-inline:-6px;border-radius:12px}
+#home .actions a:not(.primary):hover{background:#ffffff14;text-decoration:none}
+#home .actions a:not(.primary):active{background:#ffffff24}
+#home .actions a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .actions a svg{transition:transform .3s}
 .actions a:hover svg{transform:translateX(5px)}
 .address{position:relative;gap:16px}
@@ -96,6 +102,7 @@ h1 i,h2 i{letter-spacing:-.025em}
 .social{margin-top:clamp(23px,4.5svh,56px);gap:28px}
 .social svg{transform:rotate(-45deg);width:1em}
 .rail{bottom:max(var(--gutter),env(safe-area-inset-bottom));font-size:clamp(10px,.83vw,15px)}
+.landing .rail{pointer-events:none}
 #dive{gap:12px;min-height:44px}
 #dive svg{width:21px;height:21px;transform:rotate(90deg)}
 .surface #ocean{color:var(--ink)}
@@ -186,7 +193,7 @@ dialog p{margin:1em 0;color:#e1e3f4}
   #home{bottom:max(16px,calc(env(safe-area-inset-bottom) + 48px))}
   #home h1{font-size:8.2svh}
   .actions{margin-top:1.4svh}
-  .primary{min-height:41px}
+  .primary{min-height:44px}
  }
  @media(max-height:560px){
   #home h1{font-size:7.4svh}
