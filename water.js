@@ -105,7 +105,7 @@ function drawProfile(reveal,t){
  const visible=ease(reveal,.10,.54)*(1-ease(t,.09,.63))
  profilePhoto.style.opacity=visible
  const accent=$('about-accent')
- if(accent)accent.style.opacity=visible*(phone.matches?.42:.9)
+ if(accent)accent.style.opacity=visible*(phone.matches?.12:.2)
  if(!visible)return
  const arc=Math.sin(Math.PI*emerge)
  const dx=moonStart.x*(1-emerge)+width*(.045*arc+.07*lift)
@@ -447,7 +447,7 @@ $('motion').onclick=()=>setMotion(!stopped)
 reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
-const allCredits=fetch('assets/credits.json?v=3').then(res=>res.json())
+const allCredits=fetch('assets/credits.json?v=4').then(res=>res.json())
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -494,7 +494,7 @@ async function updateCredit(){
   return
  }
  if(scene==='about'){
-  const files=['aqua.webp','soda-jelly.webp']
+  const files=['aqua.webp','soda-group.webp']
   const nodes=['Photos by ']
   files.forEach((file,i)=>{
    const entry=data[file]

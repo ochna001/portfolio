@@ -234,14 +234,14 @@ dialog p{margin:1em 0;color:#e1e3f4}
  mask-composite:intersect}
 #moon{position:absolute;width:100%;height:100%;object-fit:cover;object-position:18% 49%;filter:hue-rotate(21deg) saturate(1.1);animation:swell 10s ease-in-out infinite alternate}
 .still #moon{animation-play-state:paused}
-#about-accent{position:absolute;left:46%;top:5.5%;width:min(27vw,360px);height:auto;opacity:0;pointer-events:none;z-index:0;filter:drop-shadow(0 10px 24px #06102a66);animation:about-accent 12.4s ease-in-out infinite alternate;animation-delay:-3.1s}
+#about-accent{position:absolute;left:-7%;top:2%;width:min(58vw,820px);height:auto;opacity:0;pointer-events:none;z-index:0;mix-blend-mode:screen;animation:about-accent 14.8s ease-in-out infinite alternate;animation-delay:-4.2s}
 @keyframes about-accent{from{transform:translate3d(-1.1%,1.5%,0) rotate(-1.5deg)}to{transform:translate3d(1.5%,-1.7%,0) rotate(1.4deg)}}
 .still #about-accent{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){#about-accent{animation:none}}
 @media(max-aspect-ratio:11/10){
  #bio{width:51vw}
  #portrait-frame{width:72%;right:-19%;top:0;height:100%}
- #about-accent{left:52%;top:4%;width:min(30vw,320px)}
+ #about-accent{left:-10%;top:4%;width:min(66vw,740px)}
  #drift .drift-wash{width:min(56vw,560px);left:56%;bottom:-18%;opacity:.48}
  #drift .drift-hero{width:min(64vw,720px);right:-18%;top:28%;bottom:auto}
  #drift .drift-trail{width:min(42vw,460px);right:-2%;top:4%}
@@ -260,7 +260,7 @@ dialog p{margin:1em 0;color:#e1e3f4}
  #bio p{font-size:clamp(15px,min(4.15vw,2.15svh),22px);line-height:1.5;max-width:32em}
  #bio .actions{font-size:clamp(14px,3.7vw,19px);gap:2em;margin-top:3svh}
  #portrait-frame{width:112%;height:52%;top:-3%;right:-17%}
- #about-accent{left:auto;right:-8%;top:7%;width:44vw}
+ #about-accent{left:-16%;top:auto;bottom:16%;width:128vw}
  #about-photo{mask-image:radial-gradient(ellipse 52% 54% at 54% 49%,black 30%,transparent 98%),linear-gradient(transparent 11%,black 36%,black 58%,transparent 89%)}
  #moon{object-position:24% 54%}
  #glow{background:radial-gradient(ellipse 120% 64% at 100% 129%,#d6aad6,#36457a 45%,transparent 99%)}
