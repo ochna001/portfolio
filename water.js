@@ -262,27 +262,27 @@ function syncFilm(){
  playable=active
  if(!active){film.pause();return}
  if(!film.hasChildNodes()){
-  film.poster='assets/hero-loop-poster.jpg'
+  film.poster='assets/hero-loop-poster.jpg?v=2'
   for(const ext of ['webm','mp4']){
    const source=document.createElement('source')
-   source.src='assets/hero-loop.'+ext
+   source.src='assets/hero-loop.'+ext+'?v=2'
    source.type='video/'+ext
    film.append(source)
   }
-  slowFilm()
+  normalFilm()
  }
  film.muted=true
- slowFilm()
- film.play().then(slowFilm).catch(()=>{})
+ normalFilm()
+ film.play().then(normalFilm).catch(()=>{})
 }
-function slowFilm(){
- film.defaultPlaybackRate=.5
- film.playbackRate=.5
+function normalFilm(){
+ film.defaultPlaybackRate=1
+ film.playbackRate=1
 }
-film.addEventListener('play',slowFilm)
-film.addEventListener('playing',slowFilm)
-film.addEventListener('loadedmetadata',slowFilm)
-film.addEventListener('ratechange',()=>{if(film.playbackRate!==.5)slowFilm()})
+film.addEventListener('play',normalFilm)
+film.addEventListener('playing',normalFilm)
+film.addEventListener('loadedmetadata',normalFilm)
+film.addEventListener('ratechange',()=>{if(film.playbackRate!==1)normalFilm()})
 // Native scroll stays under the finger. A short coast after release keeps
 // the viewport from resting between scenes.
 let waiting, touching=false, lastY=scrollY, direction=0
@@ -444,16 +444,18 @@ reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
 const allCredits=fetch('assets/credits.json').then(res=>res.json())
-const creditsList=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp','hero-loop.webm','moon.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','lagoon.webp']
-const descriptions=['Pale jellyfish · hero panel','Blue moon jellies · hero panel','Glowing jellyfish · hero panel','Moon jellyfish · hero panel','Moon jelly film · work','Moon jellyfish · work','Blue moon jellies · work','Moon jellyfish · background','Moon jellyfish · About and work','Lavender jellyfish · about','Pink jellyfish · about','Orange jellyfish · footer']
+const creditsList=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp','hero-loop.webm','moon.webp','moon-cut.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','lagoon.webp']
+const descriptions=['Pale jellyfish · hero panel','Blue moon jellies · hero panel','Glowing jellyfish · hero panel','Moon jellyfish · hero panel','Moon jelly film · work','Moon jellyfish · work','Moon jellyfish · footer','Blue moon jellies · work','Moon jellyfish · background','Moon jellyfish · About and work','Lavender jellyfish · about','Pink jellyfish · about','Orange jellyfish · footer']
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
 }
 async function updateCredit(){
+ const sceneIndex=lastScene
  const data=await allCredits
- const scene=scenes[lastScene]
- if(lastScene===0){
+ if(sceneIndex!==lastScene)return
+ const scene=scenes[sceneIndex]
+ if(sceneIndex===0){
   const files=['panel-drift.webp','panel-tide.webp','panel-glow.webp','panel-moon.webp']
   const nodes=['Photos by ']
   const seen=new Set()
@@ -471,8 +473,22 @@ async function updateCredit(){
   $('byline').replaceChildren(...nodes)
   return
  }
- const movie=lastScene>0&&lastScene<=moreIndex&&!phone.matches
- const key=movie?'hero-loop.webm':scene==='about'?'aqua.webp':scene==='contact'?'lagoon.webp':'moon.webp'
+ if(scene==='contact'){
+  const nodes=['Photos by ']
+  ;['moon-cut.webp','lagoon.webp'].forEach((file,i)=>{
+   const entry=data[file]
+   if(i)nodes.push(', ')
+   const link=document.createElement('a')
+   link.href=entry.post_url
+   link.textContent='@'+entry.author
+   external(link)
+   nodes.push(link)
+  })
+  $('byline').replaceChildren(...nodes)
+  return
+ }
+ const movie=sceneIndex>0&&sceneIndex<=moreIndex&&!phone.matches
+ const key=movie?'hero-loop.webm':scene==='about'?'aqua.webp':'moon.webp'
  const entry=data[key]
  const link=document.createElement('a')
  link.href=entry.post_url

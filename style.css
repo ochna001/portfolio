@@ -19,7 +19,7 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 #depth{background:radial-gradient(ellipse at 70% 65%,#192364 0%,#080f29 42%,#05091b 85%)}
 #water{isolation:isolate;opacity:0}
 #film,.shoal{position:absolute;object-fit:cover}
-#film{background:url(assets/hero-loop-poster.jpg) center/cover;inset:0;width:100%;height:100%;opacity:.5;object-position:50% 46%;mix-blend-mode:screen}
+#film{background:url(assets/hero-loop-poster.jpg?v=2) center/cover;inset:0;width:100%;height:100%;opacity:.5;object-position:50% 46%;mix-blend-mode:screen}
 #panels{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);z-index:0;background:#02040c}
 #panels figure{position:relative;margin:0;overflow:hidden;min-width:0}
 #panels img{width:100%;height:100%;object-fit:cover;object-position:center}
@@ -31,7 +31,7 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 .badge:hover{background:#050814e6}
 .shoal{inset:-5% 48% 23% -12%;background:url(assets/bloom.webp) center 38%/cover;mask-image:radial-gradient(closest-side,#000,transparent);opacity:.078}
 #light{opacity:0;inset:-57% -25%;background:radial-gradient(ellipse 66% 61% at 55% 65%,#fff6ec 0%,#f5d8e7 26%,#aba6de 48%,#677ccc 63%,#274890 80%,transparent 99%)}
-#paper{opacity:0;background:radial-gradient(ellipse at 77% 55%,#eadcee 0%,#f3e8e9 38%,transparent 70%),linear-gradient(105deg,#f6f0e1,#f5e9df)}
+#paper{opacity:0;background:radial-gradient(ellipse at 78% 62%,#e7dff0 0%,#f3eef4 36%,transparent 68%),linear-gradient(108deg,#f7f2e8 0%,#f4efe8 46%,#ebe4f2 100%)}
 #dust{width:100%;height:100%;opacity:.65}
 #pearl .float{mask-image:linear-gradient(90deg,transparent,#000 16%,#000 92%,transparent),radial-gradient(ellipse 78% 74% at 52% 48%,#000 62%,transparent 100%);mask-composite:intersect}
 .grain{background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.95' d='M0 0h160v160H0z'/%3E%3C/svg%3E");mix-blend-mode:soft-light;opacity:.38}
@@ -45,8 +45,8 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 #ribbon .float{mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 8%,#000 88%,transparent);mask-composite:intersect}
 #drift{position:absolute;inset:0;opacity:0;pointer-events:none}
 #drift img{position:absolute;display:block;height:auto;pointer-events:none}
-#drift img:first-child{width:min(54vw,600px);left:38%;bottom:-8%;opacity:.40;mix-blend-mode:multiply;filter:saturate(.72) brightness(1.18);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 90%,transparent),linear-gradient(transparent,#000 8%,#000 86%,transparent);mask-composite:intersect}
-#drift img:last-child{width:min(16vw,190px);right:6%;bottom:18%;opacity:.76;mix-blend-mode:multiply;filter:saturate(.9)}
+#drift img:first-child{width:min(40vw,440px);left:46%;bottom:-12%;opacity:.13;mix-blend-mode:multiply;filter:saturate(.18) brightness(1.42) contrast(.86);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 88%,transparent),linear-gradient(transparent,#000 10%,#000 82%,transparent);mask-composite:intersect}
+#drift img:last-child{width:min(11vw,128px);right:8%;bottom:18%;opacity:.18;mix-blend-mode:multiply;filter:saturate(.22) brightness(1.36) contrast(.88)}
 #mist{--photo:url(assets/mist_1.webp);--paint:#615c9c;--period:8.7s;--delay:-1.2s;aspect-ratio:2/3}
 #rose{--photo:url(assets/rose.webp);--paint:#ae557e;--period:6.8s;--delay:-3.3s;aspect-ratio:3/4}
 #mist .float{mask-image:linear-gradient(90deg,transparent,#000 21%),linear-gradient(transparent,#000 12%,#000 82%,transparent);mask-composite:intersect}
@@ -146,8 +146,8 @@ dialog p{margin:1em 0;color:#e1e3f4}
  .primary{padding-inline:1.45em}
  #contact{top:20svh;transform:none}
  #contact h2{font-size:min(16vw,9.2svh)}
- #drift img:first-child{width:58vw;left:24%;bottom:9%}
- #drift img:last-child{width:18vw;right:6%;bottom:32%}
+ #drift img:first-child{width:52vw;left:30%;bottom:-6%}
+ #drift img:last-child{width:16vw;right:7%;bottom:28%}
  .social{font-size:16px;margin-top:16px}
  .address{gap:10px}
  .address a{font-size:clamp(18px,4.8vw,26px)}
@@ -202,8 +202,8 @@ dialog p{margin:1em 0;color:#e1e3f4}
 @media(max-aspect-ratio:11/10){
  #bio{width:51vw}
  #portrait-frame{width:72%;right:-19%;top:0;height:100%}
- #drift img:first-child{width:min(62vw,460px);left:28%;bottom:6%}
- #drift img:last-child{width:min(16vw,140px);right:5%;bottom:28%}
+ #drift img:first-child{width:min(54vw,400px);left:34%;bottom:-4%}
+ #drift img:last-child{width:min(14vw,120px);right:6%;bottom:24%}
 }
 @media(max-aspect-ratio:9/10), (max-width:700px) and (orientation:portrait){
  #about{align-items:end;padding-bottom:max(12svh,calc(57px + env(safe-area-inset-bottom)))}
