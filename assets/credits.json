@@ -1,87 +1,150 @@
 {
-  "moon.webp": {
-    "author": "07h1BoSvIPZfup9",
-    "post_url": "https://x.com/07h1BoSvIPZfup9/status/2117633354841628897",
-    "filename": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg"
-  },
-  "azure.webp": {
-    "author": "_kohaku_0518",
-    "post_url": "https://x.com/_kohaku_0518/status/2133508806344941781",
-    "filename": "010__kohaku_0518_2133508806344941781_2.jpg"
-  },
-  "footer-jelly.webp": {
-    "author": "apapa0208",
-    "post_url": "https://x.com/apapa0208/status/2134280321344606506",
-    "filename": "005_apapa0208_2134280321344606506_2.jpg"
-  },
-  "nettle-glow.webp": {
-    "author": "Harukalove0513",
-    "post_url": "https://x.com/Harukalove0513/status/2118299931186512147",
-    "filename": "2118299931186512147_1.jpg"
-  },
-  "nettle-trail.webp": {
-    "author": "Harukalove0513",
-    "post_url": "https://x.com/Harukalove0513/status/2133136941088739486",
-    "filename": "2133136941088739486_1.jpg"
-  },
-  "nettle-cream.webp": {
-    "author": "Harukalove0513",
-    "post_url": "https://x.com/Harukalove0513/status/2132436223960764714",
-    "filename": "2132436223960764714_1.jpg"
-  },
-  "mist_1.webp": {
-    "author": "vanity_temple",
-    "post_url": "https://x.com/vanity_temple/status/2126326664179438001",
-    "filename": "Supporting_081_vanity_temple_2126326664179438001_1.jpg"
-  },
-  "rose.webp": {
-    "author": "Harukalove0513",
-    "post_url": "https://x.com/Harukalove0513/status/2120106941053882428",
-    "filename": "Portrait_136_Harukalove0513_2120106941053882428_1.jpg"
-  },
-  "aqua.webp": {
-    "author": "Harpikalimba",
-    "post_url": "https://x.com/Harpikalimba/status/2120492338384695544",
-    "filename": "Supporting_129_Harpikalimba_2120492338384695544_1.jpg"
-  },
-  "bloom.webp": {
-    "author": "kyrf3AyYH3Uc74f",
-    "post_url": "https://x.com/kyrf3AyYH3Uc74f/status/2133232004867195387",
-    "filename": "Portrait_013_kyrf3AyYH3Uc74f_2133232004867195387_1.jpg"
-  },
   "panel-drift.webp": {
     "author": "07h1BoSvIPZfup9",
     "post_url": "https://x.com/07h1BoSvIPZfup9/status/2117633354841628897",
-    "filename": "148_07h1BoSvIPZfup9_2117633354841628897_1.jpg"
+    "filename": "148_07h1BoSvIPZfup9_2117633354841628897_1.jpg",
+    "source": "148_07h1BoSvIPZfup9_2117633354841628897_1.jpg",
+    "thumb": "panel-drift.webp",
+    "used_in": ["Hero panel"]
   },
   "panel-tide.webp": {
     "author": "_kohaku_0518",
     "post_url": "https://x.com/_kohaku_0518/status/2133508806344941781",
-    "filename": "010__kohaku_0518_2133508806344941781_3.jpg"
+    "filename": "010__kohaku_0518_2133508806344941781_3.jpg",
+    "source": "010__kohaku_0518_2133508806344941781_3.jpg",
+    "thumb": "panel-tide.webp",
+    "used_in": ["Hero panel"]
   },
   "panel-glow.webp": {
     "author": "kyrf3AyYH3Uc74f",
     "post_url": "https://x.com/kyrf3AyYH3Uc74f/status/2133232004867195387",
-    "filename": "013_kyrf3AyYH3Uc74f_2133232004867195387_1.jpg"
+    "filename": "013_kyrf3AyYH3Uc74f_2133232004867195387_1.jpg",
+    "source": "013_kyrf3AyYH3Uc74f_2133232004867195387_1.jpg",
+    "thumb": "panel-glow.webp",
+    "used_in": ["Hero panel"]
   },
   "panel-moon.webp": {
     "author": "07h1BoSvIPZfup9",
     "post_url": "https://x.com/07h1BoSvIPZfup9/status/2117633354841628897",
-    "filename": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg"
+    "filename": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
+    "source": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
+    "thumb": "panel-moon.webp",
+    "used_in": ["Hero panel"]
   },
-  "hero-loop-poster.jpg": {
-    "author": "uyuha_hareruyo",
-    "post_url": "https://x.com/uyuha_hareruyo/status/2133567237969863056",
-    "filename": "hero-loop-poster.jpg"
+  "moon.webp": {
+    "author": "07h1BoSvIPZfup9",
+    "post_url": "https://x.com/07h1BoSvIPZfup9/status/2117633354841628897",
+    "filename": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
+    "source": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
+    "thumb": "moon.webp",
+    "used_in": ["Work"]
+  },
+  "moon-cut.webp": {
+    "author": "07h1BoSvIPZfup9",
+    "post_url": "https://x.com/07h1BoSvIPZfup9/status/2117633354841628897",
+    "filename": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
+    "source": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
+    "thumb": "moon-cut.webp",
+    "used_in": []
   },
   "hero-loop.webm": {
     "author": "uyuha_hareruyo",
     "post_url": "https://x.com/uyuha_hareruyo/status/2133567237969863056",
-    "filename": "hero-loop.webm"
+    "filename": "hero-loop.webm",
+    "source": "uyuha-hero-loop",
+    "thumb": "hero-loop-poster.jpg",
+    "used_in": ["Work video"]
   },
   "hero-loop.mp4": {
     "author": "uyuha_hareruyo",
     "post_url": "https://x.com/uyuha_hareruyo/status/2133567237969863056",
-    "filename": "hero-loop.mp4"
+    "filename": "hero-loop.mp4",
+    "source": "uyuha-hero-loop",
+    "thumb": "hero-loop-poster.jpg",
+    "used_in": ["Work video"]
+  },
+  "hero-loop-poster.jpg": {
+    "author": "uyuha_hareruyo",
+    "post_url": "https://x.com/uyuha_hareruyo/status/2133567237969863056",
+    "filename": "hero-loop-poster.jpg",
+    "source": "uyuha-hero-loop",
+    "thumb": "hero-loop-poster.jpg",
+    "used_in": ["Work video"]
+  },
+  "azure.webp": {
+    "author": "_kohaku_0518",
+    "post_url": "https://x.com/_kohaku_0518/status/2133508806344941781",
+    "filename": "010__kohaku_0518_2133508806344941781_2.jpg",
+    "source": "010__kohaku_0518_2133508806344941781_2.jpg",
+    "thumb": "azure.webp",
+    "used_in": ["Work"]
+  },
+  "bloom.webp": {
+    "author": "kyrf3AyYH3Uc74f",
+    "post_url": "https://x.com/kyrf3AyYH3Uc74f/status/2133232004867195387",
+    "filename": "Portrait_013_kyrf3AyYH3Uc74f_2133232004867195387_1.jpg",
+    "source": "Portrait_013_kyrf3AyYH3Uc74f_2133232004867195387_1.jpg",
+    "thumb": "bloom.webp",
+    "used_in": ["Work background"]
+  },
+  "aqua.webp": {
+    "author": "Harpikalimba",
+    "post_url": "https://x.com/Harpikalimba/status/2120492338384695544",
+    "filename": "Supporting_129_Harpikalimba_2120492338384695544_1.jpg",
+    "source": "Supporting_129_Harpikalimba_2120492338384695544_1.jpg",
+    "thumb": "aqua.webp",
+    "used_in": ["About", "Work"]
+  },
+  "mist_1.webp": {
+    "author": "vanity_temple",
+    "post_url": "https://x.com/vanity_temple/status/2126326664179438001",
+    "filename": "Supporting_081_vanity_temple_2126326664179438001_1.jpg",
+    "source": "Supporting_081_vanity_temple_2126326664179438001_1.jpg",
+    "thumb": "mist_1.webp",
+    "used_in": ["About"]
+  },
+  "rose.webp": {
+    "author": "Harukalove0513",
+    "post_url": "https://x.com/Harukalove0513/status/2120106941053882428",
+    "filename": "Portrait_136_Harukalove0513_2120106941053882428_1.jpg",
+    "source": "Portrait_136_Harukalove0513_2120106941053882428_1.jpg",
+    "thumb": "rose.webp",
+    "used_in": ["About"]
+  },
+  "footer-jelly.webp": {
+    "author": "apapa0208",
+    "post_url": "https://x.com/apapa0208/status/2134280321344606506",
+    "filename": "005_apapa0208_2134280321344606506_2.jpg",
+    "source": "005_apapa0208_2134280321344606506_2.jpg",
+    "thumb": "footer-jelly.webp",
+    "thumb_position": "48% 28%",
+    "used_in": ["Footer"]
+  },
+  "nettle-glow.webp": {
+    "author": "Harukalove0513",
+    "post_url": "https://x.com/Harukalove0513/status/2118299931186512147",
+    "filename": "2118299931186512147_1.jpg",
+    "source": "2118299931186512147_1.jpg",
+    "thumb": "nettle-glow.webp",
+    "thumb_position": "0% 38%",
+    "used_in": ["Footer"]
+  },
+  "nettle-trail.webp": {
+    "author": "Harukalove0513",
+    "post_url": "https://x.com/Harukalove0513/status/2133136941088739486",
+    "filename": "2133136941088739486_1.jpg",
+    "source": "2133136941088739486_1.jpg",
+    "thumb": "nettle-trail.webp",
+    "thumb_position": "0% 82%",
+    "used_in": ["Footer"]
+  },
+  "nettle-cream.webp": {
+    "author": "Harukalove0513",
+    "post_url": "https://x.com/Harukalove0513/status/2132436223960764714",
+    "filename": "2132436223960764714_1.jpg",
+    "source": "2132436223960764714_1.jpg",
+    "thumb": "nettle-cream.webp",
+    "thumb_position": "0% 78%",
+    "used_in": ["Footer"]
   }
 }
