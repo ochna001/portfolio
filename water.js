@@ -287,23 +287,30 @@ film.addEventListener('play',normalFilm)
 film.addEventListener('playing',normalFilm)
 film.addEventListener('loadedmetadata',normalFilm)
 film.addEventListener('ratechange',()=>{if(film.playbackRate!==1)normalFilm()})
-// One gesture owns one adjacent scene. A trackpad's momentum can outlast
-// the animation, so keep measuring the gap even while input is locked.
-const wheelQuietMs=200
-let lastWheel=-Infinity
+// Group wheel events by gesture, independently of the animation duration.
+const wheelQuietMs=110
+let lastWheel=-Infinity, wheelDirection=0, destination=null
 function stepScene(direction){
- if(easedScroll||dialog.open||gallery.open)return
- const end=lastScene+direction
- if(end>=0&&end<=lastIndex)travel(end)
+ if(dialog.open||gallery.open)return
+ let end=lastScene+direction
+ if(destination!==null){
+  const ahead=(destination-progress)*direction
+  // Allow one additional step in flight, without building a long backlog.
+  if(ahead>1)return
+  if(ahead>0)end=destination+direction
+  else end=direction>0?Math.ceil(progress):Math.floor(progress)
+ }
+ if(end>=0&&end<=lastIndex)travel(end,true)
 }
 addEventListener('wheel',e=>{
  if(e.defaultPrevented||dialog.open||gallery.open||e.ctrlKey||e.metaKey||!e.deltaY||window.visualViewport?.scale>1)return
  e.preventDefault()
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
- // Count quiet time after processing the last input, even on a busy first paint.
- const fresh=e.timeStamp-lastWheel>wheelQuietMs
+ const direction=Math.sign(e.deltaY)
+ const fresh=direction!==wheelDirection||e.timeStamp-lastWheel>wheelQuietMs
  lastWheel=performance.now()
- if(fresh)stepScene(Math.sign(e.deltaY))
+ wheelDirection=direction
+ if(fresh)stepScene(direction)
 },{passive:false})
 
 // Wait for a short vertical drag to distinguish a swipe from a tap.
@@ -313,7 +320,7 @@ let swipe=null
 ocean.addEventListener('touchstart',e=>{
  const point=e.touches[0]
  swipe=e.touches.length===1&&!(window.visualViewport?.scale>1)
-  ? {x:point.clientX,y:point.clientY,used:!!easedScroll} : null
+  ? {x:point.clientX,y:point.clientY,used:false} : null
 },{passive:true})
 function checkSwipe(point){
  const dx=point.clientX-swipe.x, dy=swipe.y-point.clientY
@@ -361,33 +368,32 @@ document.addEventListener('visibilitychange',()=>{syncFilm();syncPreviews()})
 function cancelTrip(){
  cancelAnimationFrame(easedScroll)
  easedScroll=0
+ destination=null
 }
-// Accelerate for the first fifth and mirror that ramp on arrival.
-function glide(t){
- if(t<.2)return t*t/.32
- if(t>.8)return 1-(1-t)**2/.32
- return (t-.1)/.8
-}
-function travel(end){
+function travel(end,stepping=false){
  cancelTrip()
  const from=progress, start=performance.now()
+ const distance=Math.abs(end-from)
+ if(!distance){paintPosition(end);return}
  // A direct navigation jump should not play all the intervening projects.
- if(stopped||Math.abs(from-end)>1.15){
+ if(stopped||(!stepping&&distance>1.15)){
   const jump=()=>paintPosition(end)
   if(!stopped&&document.startViewTransition)document.startViewTransition(jump)
   else jump()
   return
  }
  const surfacing=Math.min(from,end)>=moreIndex-.01
- const duration=(surfacing?1080:910)*Math.sqrt(Math.abs(end-from))
+ destination=end
+ const duration=(surfacing?680:560)*Math.pow(distance,.7)
  function move(now){
-  const t=duration?clamp((now-start)/duration):1
-  const phase=surfacing?glide(t):ease(t,0,1)
+  const t=clamp((now-start)/duration)
+  // Move immediately, including on retarget, and ease into the final scene.
+  const phase=t+t*t*(1-t)
   paintPosition(t===1?end:mix(from,end,phase))
   easedScroll=t<1?requestAnimationFrame(move):0
+  if(t===1)destination=null
  }
- if(duration)easedScroll=requestAnimationFrame(move)
- else paintPosition(end)
+ easedScroll=requestAnimationFrame(move)
 }
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
  a.addEventListener('click',e=>{
