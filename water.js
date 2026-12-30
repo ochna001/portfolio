@@ -264,10 +264,20 @@ function syncFilm(){
    source.type='video/'+ext
    film.append(source)
   }
+  slowFilm()
  }
  film.muted=true
- film.play().catch(()=>{})
+ slowFilm()
+ film.play().then(slowFilm).catch(()=>{})
 }
+function slowFilm(){
+ film.defaultPlaybackRate=.5
+ film.playbackRate=.5
+}
+film.addEventListener('play',slowFilm)
+film.addEventListener('playing',slowFilm)
+film.addEventListener('loadedmetadata',slowFilm)
+film.addEventListener('ratechange',()=>{if(film.playbackRate!==.5)slowFilm()})
 // Native scroll stays under the finger. A short coast after release keeps
 // the viewport from resting between scenes.
 let waiting, touching=false, lastY=scrollY, direction=0
