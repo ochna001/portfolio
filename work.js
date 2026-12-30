@@ -10,7 +10,7 @@ const projects = [
  },
  {
   id:'basabuddy', name:'BasaBuddy', type:'Filipino reading app',
-  summary:'An Android app for practicing reading comprehension in Filipino, used in a master’s degree project.',
+  summary:'An Android app that helps students practice reading comprehension with Filipino stories and quizzes.',
   tools:'JavaScript · Capacitor · Supabase',
   description:'Readers can read or listen to a story in Filipino, answer questions and retry the ones they missed. The app tracks progress across lessons and awards badges along the way.',
   stack:'JavaScript · HTML · CSS · Capacitor · Supabase · SQL',
@@ -92,7 +92,7 @@ const projects = [
     <tr><td>16:00–17:00</td><td>GEC 1</td><td>NB-302</td></tr>
    </tbody>
   </table><figcaption>Sample schedule · CP-SAT export</figcaption>`,
-  repo:'university-timetabling-optimizer', action:'Read paper', path:'/blob/main/paper/university_timetabling_project_v3.pdf'
+  repo:'university-timetabling-optimizer', action:'Read paper', path:'/blob/main/paper/optimizing-classroom-space-allocation-mazo-quierra.pdf'
  },
  {
   name:'Ang Pasalubong Para Kay Belay', sample:'belay.jpg', movie:'belay.mp4', type:'Interactive storybook',
