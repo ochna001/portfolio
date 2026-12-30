@@ -32,14 +32,14 @@ const media = ['mist','pearl','ribbon','rose'].map(id=>{
 // Numbers are starting and ending x/y fractions, width in vh, bell x/y, and tint strength.
 const desktop = {
  mist:   [.30,.88,47, .483,.5,36, .59,.205,.43],
- pearl:  [.831,.365,60, .653,.46,46, .45,.314,.46],
- ribbon: [.559,.25,45, .816,.477,31, .455,.16,.44],
+ pearl:  [.831,.365,60, .653,.46,46, .50,.48,.46],
+ ribbon: [.559,.25,45, .816,.477,31, .50,.46,.44],
  rose:   [.99,.79,38, .925,.615,26, .547,.307,.45]
 }
 const mobile = {
  mist:   [.05,1.02,27, .155,.648,23, .59,.205,.44],
- pearl:  [.735,.28,34, .45,.62,28, .45,.314,.46],
- ribbon: [.23,.35,28, .739,.634,20, .455,.16,.43],
+ pearl:  [.735,.28,34, .45,.62,28, .50,.48,.46],
+ ribbon: [.23,.35,28, .739,.634,20, .50,.46,.43],
  rose:   [.92,.93,21, .928,.70,15, .547,.307,.45]
 }
 const features=featured.map(p=>$(p.id))
@@ -160,6 +160,7 @@ function drawShoal(enter,current,drift,reveal,t){
    }
   }
   node.style.transform=`translate3d(${x}px,${y}px,0) translate(${-ax*100}%,${-ay*100}%) scale(${w/start}) rotate(${driftX*170*bend}deg)`
+  node.style.opacity=1-ease(t,.34,.78)
   if(photo)photo.style.opacity=live
   paint.style.opacity=alpha*ease(t,.21+begin,.67+begin*.8)
  }
@@ -214,6 +215,7 @@ function draw(position){
  $('light').style.opacity=ease(t,.035,.55)
  $('light').style.transform=`translateY(${(1-ease(t,.01,.93))*51}%)`
  $('paper').style.opacity=ease(t,.26,.89)
+ $('drift').style.opacity=ease(t,.30,.82)
  $('dust').style.opacity=(1-ease(t,.19,.75))*.84
  grain.style.mixBlendMode=t<.56?'soft-light':'multiply'
  grain.style.opacity=t<.56 ? .35*(1-ease(t,.3,.56)):.12*ease(t,.56,.9)
@@ -255,10 +257,10 @@ function syncFilm(){
  playable=active
  if(!active){film.pause();return}
  if(!film.hasChildNodes()){
-  film.poster='assets/kyoto_poster.jpg'
+  film.poster='assets/hero-loop-poster.jpg'
   for(const ext of ['webm','mp4']){
    const source=document.createElement('source')
-   source.src='assets/kyoto.'+ext
+   source.src='assets/hero-loop.'+ext
    source.type='video/'+ext
    film.append(source)
   }
@@ -427,8 +429,8 @@ reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
 const allCredits=fetch('assets/credits.json').then(res=>res.json())
-const creditsList=['kyoto.webm','pearl.webp','ribbon.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp']
-const descriptions=['Aquarium film','White jellyfish · hero, work and footer','Blue jellyfish · hero, work and footer','Moon jellyfish · background','Moon jellyfish · About, work and mobile','Lavender jellyfish · footer','Pink jellyfish · footer']
+const creditsList=['hero-loop.webm','moon.webp','azure.webp','bloom.webp','aqua.webp','mist_1.webp','rose.webp','lagoon.webp']
+const descriptions=['Moon jelly film','Moon jellyfish · hero and work','Blue moon jellies · hero and work','Moon jellyfish · background','Moon jellyfish · About, work and mobile','Lavender jellyfish · about','Pink jellyfish · about','Orange jellyfish · footer']
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -436,7 +438,9 @@ function external(a){
 async function updateCredit(){
  const data=await allCredits
  const movie=lastScene===0&&!phone.matches
- const entry=data[movie?'kyoto.webm':scenes[lastScene]==='about'?'aqua.webp':'pearl.webp']
+ const scene=scenes[lastScene]
+ const key=movie?'hero-loop.webm':scene==='about'?'aqua.webp':scene==='contact'?'lagoon.webp':'moon.webp'
+ const entry=data[key]
  const link=document.createElement('a')
  link.href=entry.post_url
  link.textContent='@'+entry.author
