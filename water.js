@@ -44,7 +44,12 @@ const mobile = {
 }
 const features=featured.map(p=>$(p.id))
 const moreIndex=scenes.indexOf('more')
-const deck=[...features,$('more')]
+const projectViews=features.map((page,i)=>{
+ const copy=page.querySelector('.feature-copy')
+ const preview=page.querySelector('.showcase')
+ return {page,copy,lines:[...copy.children],preview,tab:featureStrip.children[i]}
+})
+let stackedProjects
 const profilePhoto=$('about-photo')
 const bioDetails=$('bio').querySelectorAll('p,.actions')
 let moonStart
@@ -82,6 +87,12 @@ function layout(){
  // Fade moving project content before it reaches either navigation bar.
  const top=ink.offsetTop+ink.offsetHeight, bottom=featureStrip.offsetTop
  $('features').style.maskImage=`linear-gradient(transparent ${top}px, black ${top+12}px, black ${bottom-12}px, transparent ${bottom}px)`
+ const {copy,preview:showcase}=projectViews[0]
+ stackedProjects=showcase.offsetTop+showcase.offsetHeight<=copy.offsetTop
+ for(const view of projectViews){
+  view.left=view.tab.offsetLeft
+  view.width=view.tab.offsetWidth
+ }
  portrait=null
  setupDust()
  draw(progress)
@@ -168,6 +179,65 @@ function drawShoal(enter,current,drift,reveal,t){
  }
 }
 
+// Drive each layer from scene position so a mid-transition reversal retraces
+// the same path. Keep the original entrances from Home and More work.
+function drawProjects(position){
+ const paired=position>=1&&position<=features.length
+ const fadeStart=stackedProjects ? .27 : .13
+ const fadeEnd=stackedProjects ? .50 : .37
+ let mediaChanged=false
+ projectViews.forEach((view,i)=>{
+  const {page,copy,lines,preview}=view
+  const d=position-(i+1), distance=Math.abs(d)
+  const opacity=paired?1:1-ease(distance,.10,.61)
+  const mediaFade=stackedProjects?ease(distance,.48,.81):ease(distance,.40,.70)
+  const visible=paired?mediaFade<1:opacity>0
+  if(view.visible!==visible){
+   view.visible=visible
+   page.style.visibility=visible?'visible':'hidden'
+   if(preview.querySelector('video'))mediaChanged=true
+  }
+  if(!visible)return
+  page.style.opacity=opacity
+  page.style.translate=paired?'none':`0 ${-d*47}vh`
+  copy.style.opacity=paired?1:1-ease(distance,.18,.48)
+  copy.style.translate=paired?'none':`0 ${-d*8}vh`
+
+  // The project name leads, followed by the summary, tools and actions.
+  lines.forEach((line,n)=>{
+   const stagger=Math.min(n,4)*.032
+   const offset=stackedProjects?Math.sign(d)*(.064-stagger):stagger
+   const fade=paired?ease(distance+offset,fadeStart,fadeEnd):0
+   line.style.opacity=1-fade
+   line.style.translate=fade?`0 ${-Math.sign(d)*fade*(stackedProjects?1.7:3.8)}vh`:'none'
+   line.style.pointerEvents=fade>.8?'none':''
+  })
+
+  preview.style.opacity=paired?1-mediaFade:1
+  if(!paired){
+   preview.style.translate='none'
+   preview.style.scale=1-.1*distance
+  }else if(stackedProjects){
+   // On narrow screens both previews share a row. Slide them past each
+   // other in project order, leaving the text area clear.
+   const slide=ease(distance,.05,.95)
+   preview.style.translate=`${-Math.sign(d)*slide*51}vw 0`
+   preview.style.scale=1-.49*ease(distance,.05,.59)
+  }else{
+   // Alternating columns leave room for both previews at the midpoint.
+   const drift=ease(distance,0,.70)
+   preview.style.translate=`${(i%2?-1:1)*drift*4}vw ${-Math.sign(d)*drift*7}vh`
+   preview.style.scale=1-.22*drift
+  }
+ })
+ if(mediaChanged)syncPreviews()
+
+ const index=Math.max(0,Math.min(position-1,features.length-1))
+ const a=projectViews[Math.floor(index)], b=projectViews[Math.ceil(index)]
+ const t=index%1
+ featureStrip.style.setProperty('--indicator',`translateX(${mix(a.left,b.left,t)}px) scaleX(${mix(a.width,b.width,t)})`)
+}
+
 function draw(position){
  if(stopped)position=Math.round(position)
  const enter=clamp(position), reveal=clamp(position-moreIndex), t=clamp(position-moreIndex-1)
@@ -179,29 +249,14 @@ function draw(position){
  const initial=portrait?1-ease(enter,.03,.34):0
  $('aperture').style.clipPath=initial ? `inset(${portrait.clip.map(n=>n*initial+'px').join(' ')} round ${portrait.radius*initial}px)` : 'none'
  $('aperture').style.backgroundColor=`rgba(1,4,16,${.94*initial})`
- deck.forEach((page,i)=>{
-  const d=position-i-1
-  const distance=Math.abs(d)
-  const leavingIndex=page===$('more')&&d>0
-  // Let consecutive showcases overlap slightly while the outgoing title clears.
-  const betweenFeatures=position>1 && position<features.length
-  const alpha=leavingIndex?1-ease(distance,.035,.395):1-ease(distance,.10,betweenFeatures ? .66 : .61)
-  if(page===$('more')){
-   const exit=ease(reveal,0,.44)
-   page.firstElementChild.style.translate=`0 ${-exit*(phone.matches?7:height*.045)}px`
-   page.lastElementChild.style.transform=`translateY(${-exit*2}vh) scale(${1-exit*.11})`
-  }
-  page.style.opacity=alpha
-  page.style.visibility=alpha?'visible':'hidden'
-  if(!alpha)return
-  const shift=page===$('more') ? Math.max(0,-d)*12 : -d*47
-  page.style.translate=`0 ${shift}vh`
-  if(i<features.length){
-   page.firstElementChild.style.opacity=1-ease(distance,.18,.48)
-   page.firstElementChild.style.translate=`0 ${-d*8}vh`
-   page.lastElementChild.style.scale=1-.1*distance
-  }
- })
+ drawProjects(position)
+ const more=$('more'), offset=position-moreIndex, exit=ease(reveal,0,.44)
+ const alpha=offset>0?1-ease(offset,.035,.395):1-ease(-offset,.10,.61)
+ more.style.opacity=alpha
+ more.style.visibility=alpha?'visible':'hidden'
+ more.style.translate=`0 ${Math.max(0,-offset)*12}vh`
+ more.firstElementChild.style.translate=`0 ${-exit*(phone.matches?7:height*.045)}px`
+ more.lastElementChild.style.transform=`translateY(${-exit*2}vh) scale(${1-exit*.11})`
  featureStrip.style.opacity=ease(enter,.48,.92)*(1-ease(position,moreIndex-.96,moreIndex-.42))
  const rush=ease(enter,0,.94), rise=ease(t,.34,.95)
  const intro=1-ease(enter,.02,.39), contact=ease(t,.46,.83)
@@ -397,7 +452,10 @@ function travel(end,stepping=false){
   sceneVelocity=(end-from)/duration*(1-t)*(6*t+slope*(1-3*t))
   paintPosition(t===1?end:mix(from,end,phase))
   easedScroll=t<1?requestAnimationFrame(move):0
-  if(t===1)destination=null
+  if(t===1){
+   destination=null
+   syncPreviews()
+  }
  }
  easedScroll=requestAnimationFrame(move)
 }

@@ -195,12 +195,16 @@ const flyover=document.querySelector('#island video')
 flyover.addEventListener('timeupdate',()=>flyover.classList.toggle('flying',flyover.currentTime>=4))
 function syncPreviews(){
  for(const clip of clips){
-  const offscreen=clip.closest('[inert]')
+  // The outgoing preview can still be visible after focus changes.
+  const feature=clip.closest('.feature')
+  const offscreen=feature?feature.style.visibility!=='visible':clip.closest('[inert]')
   if(offscreen||stopped||document.hidden||dialog.open||gallery.open||navigator.connection?.saveData){
    clip.pause()
    if(offscreen&&clip===flyover&&clip.currentTime>0)clip.currentTime=0
    continue
   }
+  // Keep the poster during entry. Starting a decoder mid-slide can stall it.
+  if(feature&&destination!==null&&clip.paused)continue
   if(!clip.src)clip.src='assets/'+clip.dataset.src
   if(clip.paused)clip.play().catch(()=>{})
  }
