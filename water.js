@@ -365,12 +365,15 @@ addEventListener('resize',()=>{
  window.scrollTo(0,progress*sceneHeight())
 })
 document.addEventListener('visibilitychange',()=>{syncFilm();syncPreviews()})
+let sceneVelocity=0 // scenes per millisecond
 function cancelTrip(){
  cancelAnimationFrame(easedScroll)
  easedScroll=0
  destination=null
+ sceneVelocity=0
 }
 function travel(end,stepping=false){
+ const carry=sceneVelocity*Math.sign(end-progress)
  cancelTrip()
  const from=progress, start=performance.now()
  const distance=Math.abs(end-from)
@@ -384,11 +387,14 @@ function travel(end,stepping=false){
  }
  const surfacing=Math.min(from,end)>=moreIndex-.01
  destination=end
- const duration=(surfacing?820:670)*Math.pow(distance,.7)
+ const duration=(surfacing?950:780)*Math.pow(distance,.7)
+ // A second gesture in the same direction continues at the current speed.
+ // Start fresh on reversal and bound the slope to prevent overshoot.
+ const slope=carry>0?Math.min(2,carry*duration/distance):1
  function move(now){
   const t=clamp((now-start)/duration)
-  // Move immediately, including on retarget, and ease into the final scene.
-  const phase=t+t*t*(1-t)
+  const phase=t*t*(3-2*t)+slope*t*(1-t)**2
+  sceneVelocity=(end-from)/duration*(1-t)*(6*t+slope*(1-3*t))
   paintPosition(t===1?end:mix(from,end,phase))
   easedScroll=t<1?requestAnimationFrame(move):0
   if(t===1)destination=null
