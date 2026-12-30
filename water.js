@@ -44,10 +44,10 @@ const mobile = {
 }
 const features=featured.map(p=>$(p.id))
 const moreIndex=scenes.indexOf('more')
-const projectViews=features.map((page,i)=>{
+const projectViews=features.map(page=>{
  const copy=page.querySelector('.feature-copy')
  const preview=page.querySelector('.showcase')
- return {page,copy,lines:[...copy.children],preview,tab:featureStrip.children[i]}
+ return {page,copy,lines:[...copy.children],preview}
 })
 let stackedProjects
 const profilePhoto=$('about-photo')
@@ -89,10 +89,6 @@ function layout(){
  $('features').style.maskImage=`linear-gradient(transparent ${top}px, black ${top+12}px, black ${bottom-12}px, transparent ${bottom}px)`
  const {copy,preview:showcase}=projectViews[0]
  stackedProjects=showcase.offsetTop+showcase.offsetHeight<=copy.offsetTop
- for(const view of projectViews){
-  view.left=view.tab.offsetLeft
-  view.width=view.tab.offsetWidth
- }
  portrait=null
  setupDust()
  draw(progress)
@@ -182,14 +178,19 @@ function drawShoal(enter,current,drift,reveal,t){
 // Drive each layer from scene position so a mid-transition reversal retraces
 // the same path. Keep the original entrances from Home and More work.
 function drawProjects(position){
+ // Paint the first preview behind the opaque home panels at its entry
+ // scale. It stays inert, and normal visibility takes over as soon as we move.
+ const stage=position===0&&!stopped&&!phone.matches
+ $('features').style.zIndex=stage?'-1':''
  const paired=position>=1&&position<=features.length
  const fadeStart=stackedProjects ? .27 : .13
  const fadeEnd=stackedProjects ? .50 : .37
  let mediaChanged=false
  projectViews.forEach((view,i)=>{
   const {page,copy,lines,preview}=view
-  const d=position-(i+1), distance=Math.abs(d)
-  const opacity=paired?1:1-ease(distance,.10,.61)
+  const preparing=stage&&i===0
+  const d=preparing?-.60:position-(i+1), distance=Math.abs(d)
+  const opacity=paired||preparing?1:1-ease(distance,.10,.61)
   const mediaFade=stackedProjects?ease(distance,.48,.81):ease(distance,.40,.70)
   const visible=paired?mediaFade<1:opacity>0
   if(view.visible!==visible){
@@ -231,11 +232,6 @@ function drawProjects(position){
   }
  })
  if(mediaChanged)syncPreviews()
-
- const index=Math.max(0,Math.min(position-1,features.length-1))
- const a=projectViews[Math.floor(index)], b=projectViews[Math.ceil(index)]
- const t=index%1
- featureStrip.style.setProperty('--indicator',`translateX(${mix(a.left,b.left,t)}px) scaleX(${mix(a.width,b.width,t)})`)
 }
 
 function draw(position){
@@ -271,10 +267,14 @@ function draw(position){
  panels.style.opacity=panelFade
  panels.style.visibility=panelFade?'visible':'hidden'
  panels.style.pointerEvents=panelFade>.35?'auto':'none'
- $('water').style.opacity=ease(enter,.12,.78)*(1-ease(t,.04,.62))
+ // Start with the water already composited under Home. Crossing from
+ // unscaled to scaled on the first scroll otherwise incurs a fresh raster.
+ const waterStart=stopped||phone.matches?0:.02
+ const waterMotion=Math.max(waterStart,rush)*calm
+ $('water').style.opacity=Math.max(waterStart,ease(enter,.12,.78))*(1-ease(t,.04,.62))
  // Scale from the top so the upward drift still covers the bottom edge.
  $('water').style.transformOrigin='50% 0'
- $('water').style.transform=`translateY(${-4*rush*calm}%) scale(${1+.06*rush*calm})`
+ $('water').style.transform=`translateY(${-4*waterMotion}%) scale(${1+.06*waterMotion})`
  $('light').style.opacity=ease(t,.035,.55)
  $('light').style.transform=`translateY(${(1-ease(t,.01,.93))*51}%)`
  $('paper').style.opacity=ease(t,.26,.89)
