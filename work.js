@@ -78,7 +78,7 @@ const projects = [
   repo:'social-peek', action:'View demo', url:'https://ochna001.github.io/social-peek/#demo'
  },
  {
-  name:'University Timetabling Optimizer', sample:'solvers.png', type:'Scheduling tool',
+  name:'University Timetabling Optimizer', sample:'timetable.webp', movie:'timetable.mp4', type:'Scheduling tool',
   summary:'Compare three solvers on the same class schedule.',
   description:'A desktop tool for building class schedules around room availability and student conflicts. I compared three solvers on the same scheduling problem. You can export a timetable to CSV or Excel.',
   stack:'Python · Tkinter · pandas · NumPy · OR-Tools CP-SAT · PuLP · HiGHS · CBC',
