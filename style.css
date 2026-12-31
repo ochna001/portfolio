@@ -29,6 +29,10 @@ button:hover,a:hover{text-decoration:underline;text-underline-offset:.25em}
 #panels figure:nth-child(4) img{object-position:48% 46%;animation-duration:11.6s;animation-delay:-6.2s}
 @keyframes panel-bob{from{transform:translate3d(0,1.35%,0) scale(1.05)}to{transform:translate3d(0,-1.35%,0) scale(1.05)}}
 .still #panels img{animation-play-state:paused}
+/* Keep animation phase when a layer leaves the viewport. */
+#panels.resting img,#drift.resting img,#about.resting :is(#moon,#about-accent),
+.jelly.resting .float{animation-play-state:paused}
+#panels.resting img,.jelly.resting{will-change:auto}
 @media(prefers-reduced-motion:reduce){#panels img{animation:none;transform:none}}
 #panels:after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(transparent,#02040cd9 78%);pointer-events:none}
 .badge{position:absolute;top:max(72px,calc(var(--gutter) + 52px));right:10px;z-index:1;display:inline-flex;align-items:center;gap:.4em;padding:.28em .55em;border-radius:99px;background:#050814b8;color:#f4f1ea;font:500 11px/1.2 DM,Arial,sans-serif;letter-spacing:.01em;text-decoration:none!important;backdrop-filter:blur(8px)}

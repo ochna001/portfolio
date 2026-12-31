@@ -8,8 +8,8 @@ const scenes = ['home',...featured.map(p=>p.id),'more','about','contact']
 const nextLabels = ['Explore work',...featured.map((_,i)=>i===featured.length-1?'More work':'Next project'),'About me','Scroll to contact','Back to top']
 const lastIndex = scenes.length-1
 document.body.style.setProperty('--stops',lastIndex)
-const sceneHeight = () => scrollLimit()/lastIndex
-const scrollPosition = () => lastIndex*clamp(scrollY/scrollLimit())
+let sceneHeight = scrollLimit()/lastIndex
+const scrollPosition = () => lastIndex*clamp(scrollY/(sceneHeight*lastIndex))
 const mix = (a,b,t) => a+(b-a)*t
 function ease(x,a,b){
  const t=clamp((x-a)/(b-a))
@@ -20,7 +20,7 @@ const ink = document.querySelector('header')
 const rail = document.querySelector('.rail')
 const hint = $('dive').querySelector('span')
 let stopped = reduced.matches
-let progress = 0, easedScroll = 0, lastScene, portrait
+let progress = 0, easedScroll = 0, lastScene
 let width, height, viewport, playable = false
 const media = ['mist','pearl','ribbon','rose'].map(id=>{
  const node=$(id)
@@ -54,20 +54,47 @@ const profilePhoto=$('about-photo')
 const bioDetails=$('bio').querySelectorAll('p,.actions')
 let moonStart
 
-function frameBounds(node){
- const x=node.offsetLeft+node.offsetParent.offsetLeft
- const y=node.offsetTop+node.offsetParent.offsetTop
- return {
-  x:x+node.offsetWidth*.48,y:y+node.offsetHeight*.34,
-  size:Math.min(node.offsetWidth*1.42,node.offsetHeight*.92),
-  clip:[y,width-x-node.offsetWidth,height-y-node.offsetHeight,x]
+// The hero and first project are ready immediately. Fetch full-resolution
+// artwork as visitors approach each scene, including reverse and direct jumps.
+const deferred=scenes.map(id=>Array.from($(id).querySelectorAll('[data-image],[data-poster]')))
+deferred[lastIndex].push(...$('drift').querySelectorAll('[data-image]'))
+function prepareScene(index){
+ const items=deferred[index]
+ if(!items?.length)return
+ for(const item of items){
+  if(item.dataset.poster){
+   item.poster=item.dataset.poster
+  }else{
+   item.fetchPriority='high'
+   item.decoding='async'
+   // The two outer phones are at most 28% of the showcase. The gallery
+   // always uses the original dimensions regardless of preview density.
+   if(item.dataset.small){
+    item.sizes='(max-aspect-ratio:10/9) 28vw, 16vw'
+    item.srcset=`${item.dataset.small} 540w, ${item.dataset.image} 1080w`
+   }
+   item.src=item.dataset.image
+   item.decode?.().catch(()=>{})
+  }
+ }
+ items.length=0
+}
+function prepareTrip(end){
+ prepareScene(end)
+ if(end>0&&end>progress&&!navigator.connection?.saveData){
+  prepareScene(end+1)
+  prepareScene(end+2)
  }
 }
+let narrow=phone.matches
 function layout(){
+ narrow=phone.matches
+ sceneHeight=scrollLimit()/lastIndex
+ if(!narrow&&!film.hasAttribute('poster'))film.poster='assets/hero-loop-poster.jpg?v=3'
  width=$('ocean').clientWidth
  height=$('ocean').clientHeight
- viewport = phone.matches ? mobile : desktop
- const unit = (phone.matches ? Math.min(height,width*2.14) : Math.min(height*1.1,width*.66))/100
+ viewport = narrow ? mobile : desktop
+ const unit = (narrow ? Math.min(height,width*2.14) : Math.min(height*1.1,width*.66))/100
  for(const fish of media){
   const d=viewport[fish.id]
   fish.start=d[2]*Math.min(height/100,unit)
@@ -89,14 +116,12 @@ function layout(){
  $('features').style.maskImage=`linear-gradient(transparent ${top}px, black ${top+12}px, black ${bottom-12}px, transparent ${bottom}px)`
  const {copy,preview:showcase}=projectViews[0]
  stackedProjects=showcase.offsetTop+showcase.offsetHeight<=copy.offsetTop
- portrait=null
  setupDust()
- draw(progress)
+ draw(progress,true)
 }
 
 // Both scroll directions use the same positions, including mid-gesture reversals.
 function drawProfile(reveal,t){
- const narrow=phone.matches
  const emerge=ease(reveal,.08,narrow ? .79:.91)
  const lift=ease(t,0,.76)
  const bio=ease(reveal,narrow ? .44:.29,narrow ? .76:.65)
@@ -112,7 +137,7 @@ function drawProfile(reveal,t){
  const visible=ease(reveal,.10,.54)*(1-ease(t,.09,.63))
  profilePhoto.style.opacity=visible
  const accent=$('about-accent')
- if(accent)accent.style.opacity=visible*(phone.matches?.12:.2)
+ if(accent)accent.style.opacity=visible*(narrow?.12:.2)
  if(!visible)return
  const arc=Math.sin(Math.PI*emerge)
  const dx=moonStart.x*(1-emerge)+width*(.045*arc+.07*lift)
@@ -136,20 +161,17 @@ const phoneAscent={
  mist:   [.02,.90,.92, .024,.03,.95],
  rose:   [1.04,.98,.85,-.014,.14,1]
 }
-function drawShoal(enter,current,drift,reveal,t){
+function drawShoal(current,drift,reveal,t){
  for(const {node,id,photo,paint,start,end} of media){
   const [x0,y0,,x1,y1,,ax,ay,alpha]=viewport[id]
   const pearl=id==='pearl', ribbon=id==='ribbon'
-  const [sx,sy,size,driftX,begin,finish]=(phone.matches?phoneAscent:ascent)[id]
+  const [sx,sy,size,driftX,begin,finish]=(narrow?phoneAscent:ascent)[id]
   const path=ease(t,begin,finish)
   const bend=Math.sin(Math.PI*path)
-  const source=pearl&&portrait?portrait:null
-  let x=mix(source?source.x:width*x0,width*(pearl ? .92-.14*drift:.12+.10*drift),current)
-  let y=mix(source?source.y:height*y0,height*(pearl ? .21+.53*drift:.86-.67*drift),current)
-  let w=mix(source?source.size:start,start*(pearl?1.1:1.45),current)
-  const heroOpacity=0
-  let live=heroOpacity*(1-ease(enter,.06,.8))
-  if(pearl||ribbon)live+=current*(pearl ? .32:.27)
+  let x=mix(width*x0,width*(pearl ? .92-.14*drift:.12+.10*drift),current)
+  let y=mix(height*y0,height*(pearl ? .21+.53*drift:.86-.67*drift),current)
+  let w=mix(start,start*(pearl?1.1:1.45),current)
+  let live=pearl||ribbon?current*(pearl ? .32:.27):0
   if(reveal>0){
    if(ribbon&&!t){
     const lift=ease(reveal,0,.82)
@@ -168,10 +190,14 @@ function drawShoal(enter,current,drift,reveal,t){
     live=mix(shade,strength,ease(t,begin,.42))*(1-ease(t,.36,.70))
    }
   }
+  const pigment=alpha*ease(t,.21+begin,.67+begin*.8)
+  const hidden=(!live&&!pigment)||t>=.78
+  if(hidden&&node.classList.contains('resting'))continue
+  node.classList.toggle('resting',hidden)
   node.style.transform=`translate3d(${x}px,${y}px,0) translate(${-ax*100}%,${-ay*100}%) scale(${w/start}) rotate(${driftX*170*bend}deg)`
   node.style.opacity=1-ease(t,.34,.78)
   if(photo)photo.style.opacity=live
-  paint.style.opacity=alpha*ease(t,.21+begin,.67+begin*.8)
+  paint.style.opacity=pigment
  }
 }
 
@@ -180,7 +206,7 @@ function drawShoal(enter,current,drift,reveal,t){
 function drawProjects(position){
  // Paint the first preview behind the opaque home panels at its entry
  // scale. It stays inert, and normal visibility takes over as soon as we move.
- const stage=position===0&&!stopped&&!phone.matches
+ const stage=position===0&&!stopped&&!narrow
  $('features').style.zIndex=stage?'-1':''
  const paired=position>=1&&position<=features.length
  const fadeStart=stackedProjects ? .27 : .13
@@ -234,58 +260,84 @@ function drawProjects(position){
  if(mediaChanged)syncPreviews()
 }
 
-function draw(position){
+// Only update layers whose portion of the scroll timeline has changed.
+// A layout or motion change invalidates every layer, even at the same position.
+let lastDraw=null
+function draw(position,force=false){
  if(stopped)position=Math.round(position)
  const enter=clamp(position), reveal=clamp(position-moreIndex), t=clamp(position-moreIndex-1)
- drawProfile(reveal,t)
- const current=ease(position,.09,.85)*(1-ease(reveal,.12,.94))
  const drift=clamp((position-1)/(moreIndex-1))
- $('current').style.opacity=current
- $('current').style.translate=`0 ${-10*drift}%`
- const initial=portrait?1-ease(enter,.03,.34):0
- $('aperture').style.clipPath=initial ? `inset(${portrait.clip.map(n=>n*initial+'px').join(' ')} round ${portrait.radius*initial}px)` : 'none'
- $('aperture').style.backgroundColor=`rgba(1,4,16,${.94*initial})`
- drawProjects(position)
- const more=$('more'), offset=position-moreIndex, exit=ease(reveal,0,.44)
- const alpha=offset>0?1-ease(offset,.035,.395):1-ease(-offset,.10,.61)
- more.style.opacity=alpha
- more.style.visibility=alpha?'visible':'hidden'
- more.style.translate=`0 ${Math.max(0,-offset)*12}vh`
- more.firstElementChild.style.translate=`0 ${-exit*(phone.matches?7:height*.045)}px`
- more.lastElementChild.style.transform=`translateY(${-exit*2}vh) scale(${1-exit*.11})`
- featureStrip.style.opacity=ease(enter,.48,.92)*(1-ease(position,moreIndex-.96,moreIndex-.42))
- const rush=ease(enter,0,.94), rise=ease(t,.34,.95)
- const intro=1-ease(enter,.02,.39), contact=ease(t,.46,.83)
- const calm=stopped ? 0 : 1
- $('home').style.opacity=intro
- $('home').style.translate=`0 ${-17*rush*calm}vh`
- $('contact').style.opacity=contact
- $('contact').style.translate=`0 ${9*(1-rise)*calm}vh`
- $('mobile-art').style.opacity=0
- const panels=$('panels')
- const panelFade=1-ease(enter,.04,.62)
- panels.style.opacity=panelFade
- panels.style.visibility=panelFade?'visible':'hidden'
- panels.style.pointerEvents=panelFade>.35?'auto':'none'
- // Start with the water already composited under Home. Crossing from
- // unscaled to scaled on the first scroll otherwise incurs a fresh raster.
- const waterStart=stopped||phone.matches?0:.02
- const waterMotion=Math.max(waterStart,rush)*calm
- $('water').style.opacity=Math.max(waterStart,ease(enter,.12,.78))*(1-ease(t,.04,.62))
- // Scale from the top so the upward drift still covers the bottom edge.
- $('water').style.transformOrigin='50% 0'
- $('water').style.transform=`translateY(${-4*waterMotion}%) scale(${1+.06*waterMotion})`
- $('light').style.opacity=ease(t,.035,.55)
- $('light').style.transform=`translateY(${(1-ease(t,.01,.93))*51}%)`
- $('paper').style.opacity=ease(t,.26,.89)
- $('drift').style.opacity=ease(t,.30,.82)
- $('dust').style.opacity=(1-ease(t,.19,.75))*.84
- grain.style.mixBlendMode=t<.56?'soft-light':'multiply'
- grain.style.opacity=t<.56 ? .35*(1-ease(t,.3,.56)):.12*ease(t,.56,.9)
- drawShoal(enter,current,drift,reveal,t)
+ const intro=force||enter!==lastDraw?.enter
+ const profile=force||reveal!==lastDraw?.reveal
+ const footer=force||t!==lastDraw?.t
+ const moving=force||drift!==lastDraw?.drift
+ const calm=stopped?0:1
+ const rush=ease(enter,0,.94)
+ if(intro||moving){
+  drawProjects(position)
+  featureStrip.style.opacity=ease(enter,.48,.92)*(1-ease(position,moreIndex-.96,moreIndex-.42))
+ }
+ if(moving||profile){
+  const more=$('more'), offset=position-moreIndex, exit=ease(reveal,0,.44)
+  const alpha=offset>0?1-ease(offset,.035,.395):1-ease(-offset,.10,.61)
+  more.style.opacity=alpha
+  more.style.visibility=alpha?'visible':'hidden'
+  if(alpha){
+   more.style.translate=`0 ${Math.max(0,-offset)*12}vh`
+   more.firstElementChild.style.translate=`0 ${-exit*(narrow?7:height*.045)}px`
+   more.lastElementChild.style.transform=`translateY(${-exit*2}vh) scale(${1-exit*.11})`
+  }
+ }
+ if(profile||footer){
+  drawProfile(reveal,t)
+  $('about').classList.toggle('resting',reveal<=.08||t>=.65)
+  const changing=Math.min(Math.abs(reveal-.5),Math.abs(t-.5))
+  hint.style.opacity=ease(changing,0,.135)
+  $('byline').style.opacity=.85*ease(changing,0,.135)
+ }
+ const current=ease(position,.09,.85)*(1-ease(reveal,.12,.94))
+ if(intro||profile)$('current').style.opacity=current
+ if(moving)$('current').style.translate=`0 ${-10*drift}%`
+ if(intro){
+  $('home').style.opacity=1-ease(enter,.02,.39)
+  $('home').style.translate=`0 ${-17*rush*calm}vh`
+  const panels=$('panels')
+  const panelFade=1-ease(enter,.04,.62)
+  panels.style.opacity=panelFade
+  panels.style.visibility=panelFade?'visible':'hidden'
+  panels.style.pointerEvents=panelFade>.35?'auto':'none'
+  panels.classList.toggle('resting',!panelFade)
+ }
+ if(intro||footer){
+  // Keep the desktop water composited beneath Home for the first scroll.
+  const waterStart=stopped||narrow?0:.02
+  const waterMotion=Math.max(waterStart,rush)*calm
+  $('water').style.opacity=Math.max(waterStart,ease(enter,.12,.78))*(1-ease(t,.04,.62))
+  $('water').style.transform=`translateY(${-4*waterMotion}%) scale(${1+.06*waterMotion})`
+ }
+ if(footer){
+  $('contact').style.opacity=ease(t,.46,.83)
+  $('contact').style.translate=`0 ${9*(1-ease(t,.34,.95))*calm}vh`
+  $('light').style.opacity=ease(t,.035,.55)
+  $('light').style.transform=`translateY(${(1-ease(t,.01,.93))*51}%)`
+  $('paper').style.opacity=ease(t,.26,.89)
+  $('drift').style.opacity=ease(t,.30,.82)
+  $('drift').classList.toggle('resting',t<=.28)
+  $('dust').style.opacity=(1-ease(t,.19,.75))*.84
+  grain.style.mixBlendMode=t<.56?'soft-light':'multiply'
+  grain.style.opacity=t<.56 ? .35*(1-ease(t,.3,.56)):.12*ease(t,.56,.9)
+  ink.style.color=`color-mix(in srgb, var(--ink) ${100*ease(t,.52,.61)}%, var(--cream))`
+  rail.style.color=`color-mix(in srgb, var(--ink) ${100*ease(t,.37,.45)}%, var(--cream))`
+  $('dive').querySelector('svg').style.transform=`rotate(${90-180*ease(t,.4,.63)}deg)`
+ }
+ drawShoal(current,drift,reveal,t)
+ lastDraw={enter,drift,reveal,t}
  const scene=Math.round(position)
  if(scene!==lastScene){
   lastScene=scene
+  prepareScene(scene)
+  prepareScene(scene+1)
+  prepareScene(scene-1)
   document.body.classList.toggle('landing',scene===0)
   document.body.classList.toggle('surface',scene===lastIndex)
   const working=scene>0&&scene<=moreIndex
@@ -302,26 +354,18 @@ function draw(position){
   hint.textContent=nextLabels[scene]
   updateCredit()
  }
- // The light reaches the bottom controls before it reaches the masthead.
- ink.style.color=`color-mix(in srgb, var(--ink) ${100*ease(t,.52,.61)}%, var(--cream))`
- rail.style.color=`color-mix(in srgb, var(--ink) ${100*ease(t,.37,.45)}%, var(--cream))`
- $('dive').querySelector('svg').style.transform=`rotate(${90-180*ease(t,.4,.63)}deg)`
- const changing=Math.min(Math.abs(reveal-.5),Math.abs(t-.5))
- hint.style.opacity=ease(changing,0,.135)
- $('byline').style.opacity=.85*ease(changing,0,.135)
- if(!dustFrame&&!stopped&&t<=.77)dustFrame=requestAnimationFrame(particles)
+ if(!dustFrame&&!stopped&&position>0&&t<=.77)dustFrame=requestAnimationFrame(particles)
  syncFilm()
 }
 
 // Only attach the movie when it can play. Small screens use the portrait pair.
 function syncFilm(){
- const allowed=!phone.matches&&!stopped&&!navigator.connection?.saveData
+ const allowed=!narrow&&!stopped&&!navigator.connection?.saveData
  const active=allowed&&!document.hidden&&progress>.28&&progress<moreIndex+1.35
  if(active===playable)return
  playable=active
  if(!active){film.pause();return}
  if(!film.hasChildNodes()){
-  film.poster='assets/hero-loop-poster.jpg?v=3'
   for(const ext of ['webm','mp4']){
    const source=document.createElement('source')
    source.src='assets/hero-loop.'+ext+'?v=3'
@@ -472,13 +516,13 @@ for(const layer of bubbleLayers){
 // Ignore our own scroll events, including fractional pixel rounding.
 function paintPosition(position){
  progress=position
- window.scrollTo(0,position*sceneHeight())
+ window.scrollTo(0,position*sceneHeight)
  draw(position)
 }
 function coast(){
  if(easedScroll||overlayOpen()||window.visualViewport?.scale>1)return
  const position=scrollPosition()
- if(Math.abs(position-progress)*sceneHeight()>=1){
+ if(Math.abs(position-progress)*sceneHeight>=1){
   stepScene(Math.sign(position-progress))
  }else if(progress!==lastScene){
   travel(lastScene)
@@ -487,7 +531,7 @@ function coast(){
 addEventListener('scroll',coast,{passive:true})
 addEventListener('resize',()=>{
  layout()
- window.scrollTo(0,progress*sceneHeight())
+ window.scrollTo(0,progress*sceneHeight)
 })
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)clearBubbles()
@@ -512,6 +556,7 @@ function recordDepth(index){
  trackPortfolioEvent(`scroll-${String(index).padStart(2,'0')}-${eventSlug(label)}`,`Scroll ${percent}% · ${label}`)
 }
 function travel(end,stepping=false){
+ prepareTrip(end)
  const carry=sceneVelocity*Math.sign(end-progress)
  cancelTrip()
  const from=progress, start=performance.now()
@@ -551,6 +596,10 @@ function travel(end,stepping=false){
  easedScroll=requestAnimationFrame(move)
 }
 document.querySelectorAll('a[href^="#"]').forEach(a=>{
+ const anticipate=()=>prepareScene(scenes.indexOf(a.hash.slice(1)))
+ a.addEventListener('pointerenter',anticipate)
+ a.addEventListener('focus',anticipate)
+ a.addEventListener('touchstart',anticipate,{passive:true})
  a.addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey)return
   e.preventDefault()
@@ -585,6 +634,7 @@ addEventListener('keydown',e=>{
 const canvas=$('dust'), ctx=canvas.getContext('2d')
 let motes=[],dustFrame=0,lastTick=0
 function setupDust(){
+ if(canvas.width===width&&canvas.height===height&&motes.length)return
  canvas.width=width
  canvas.height=height
  motes=Array.from({length:Math.min(94,width/14)},()=>({
@@ -592,7 +642,7 @@ function setupDust(){
  }))
 }
 function particles(time){
- if(stopped||progress>lastIndex-.23){
+ if(stopped||progress===0||progress>lastIndex-.23){
   dustFrame=0
   ctx.clearRect(0,0,width,height)
   return
@@ -617,6 +667,7 @@ function setMotion(off){
  if(off)clearBubbles()
  syncFilm()
  syncPreviews()
+ lastDraw=null
  paintPosition(lastScene)
  document.body.classList.toggle('still',off)
  const label=off?'Play motion':'Pause motion'
@@ -702,7 +753,7 @@ async function updateCredit(){
   $('byline').replaceChildren(...nodes)
   return
  }
- const movie=sceneIndex>0&&sceneIndex<=moreIndex&&!phone.matches
+ const movie=sceneIndex>0&&sceneIndex<=moreIndex&&!narrow
  const key=movie?'hero-loop.webm':'moon.webp'
  const entry=data[key]
  const link=document.createElement('a')
@@ -859,7 +910,7 @@ $('copy-mail').onclick=async()=>{
  feedback=setTimeout(()=>$('feedback').textContent='',2000)
 }
 const linkedScene=scenes.indexOf(location.hash.slice(1))
-if(linkedScene>=0)window.scrollTo(0,linkedScene*sceneHeight())
+if(linkedScene>=0)window.scrollTo(0,linkedScene*sceneHeight)
 progress=scrollPosition()
 layout()
 document.fonts.ready.then(layout)

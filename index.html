@@ -10,10 +10,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <link rel="stylesheet" href="work.css?v=18">
-<script src="work.js?v=16" defer></script>
-<script src="water.js?v=37" defer></script>
+<script src="work.js?v=17" defer></script>
+<script src="water.js?v=38" defer></script>
 </head>
 <body class="landing">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,7 +30,7 @@
   <div id="depth"></div>
   <div id="water">
    <div class="shoal"></div>
-   <video id="film" muted loop playsinline preload="none" poster="assets/hero-loop-poster.jpg?v=3"></video>
+   <video id="film" muted loop playsinline preload="none"></video>
   </div>
   <div id="current"></div>
   <div id="glow"></div>
@@ -39,13 +39,13 @@
   <div class="jelly" id="mist"><div class="float"><div class="live"></div><div class="pigment"></div></div></div>
   <div class="jelly" id="ribbon"><div class="float"><div class="live"></div><div class="pigment"></div></div></div>
   <div class="jelly" id="rose"><div class="float"><div class="pigment"></div></div></div>
-  <!-- Footer jelly layers: swap an img src, then retune that layer in style.css. -->
+  <!-- Footer jelly layers: swap an img data-image, then retune that layer in style.css. -->
   <div id="drift" aria-hidden="true">
-   <img class="drift-jelly drift-backdrop" src="assets/nettle-cluster.webp" alt="">
-   <img class="drift-jelly drift-wash" src="assets/footer-jelly.webp" alt="">
-   <img class="drift-jelly drift-hero" src="assets/nettle-glow.webp" alt="">
-   <img class="drift-jelly drift-trail" src="assets/nettle-trail.webp" alt="">
-   <img class="drift-jelly drift-cream" src="assets/nettle-cream.webp" alt="">
+   <img class="drift-jelly drift-backdrop" data-image="assets/nettle-cluster.webp" alt="">
+   <img class="drift-jelly drift-wash" data-image="assets/footer-jelly.webp" alt="">
+   <img class="drift-jelly drift-hero" data-image="assets/nettle-glow.webp" alt="">
+   <img class="drift-jelly drift-trail" data-image="assets/nettle-trail.webp" alt="">
+   <img class="drift-jelly drift-cream" data-image="assets/nettle-cream.webp" alt="">
   </div>
   <div id="aperture"><div class="jelly" id="pearl"><div class="float"><div class="live"></div><div class="pigment"></div></div></div>
   </div>
@@ -55,19 +55,19 @@
  </div>
  <div id="panels">
   <figure>
-   <img src="assets/panel-drift.webp" alt="Pale jellyfish drifting in dark water">
+   <img fetchpriority="high" src="assets/panel-drift.webp" alt="Pale jellyfish drifting in dark water">
    <a class="badge" href="https://x.com/07h1BoSvIPZfup9/status/2117633354841628897" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#camera"/></svg>@07h1BoSvIPZfup9</a>
   </figure>
   <figure>
-   <img src="assets/panel-tide.webp" alt="Blue moon jellyfish">
+   <img fetchpriority="high" src="assets/panel-tide.webp" alt="Blue moon jellyfish">
    <a class="badge" href="https://x.com/_kohaku_0518/status/2133508806344941781" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#camera"/></svg>@_kohaku_0518</a>
   </figure>
   <figure>
-   <img src="assets/panel-glow.webp" alt="Glowing blue jellyfish">
+   <img fetchpriority="high" src="assets/panel-glow.webp" alt="Glowing blue jellyfish">
    <a class="badge" href="https://x.com/kyrf3AyYH3Uc74f/status/2133232004867195387" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#camera"/></svg>@kyrf3AyYH3Uc74f</a>
   </figure>
   <figure>
-   <img src="assets/panel-moon.webp" alt="Close view of a moon jellyfish">
+   <img fetchpriority="high" src="assets/panel-moon.webp" alt="Close view of a moon jellyfish">
    <a class="badge" href="https://x.com/07h1BoSvIPZfup9/status/2117633354841628897" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#camera"/></svg>@07h1BoSvIPZfup9</a>
   </figure>
  </div>
@@ -102,7 +102,7 @@
   <div id="samples"></div>
  </section>
  <section id="about" aria-labelledby="about-title" tabindex="-1" inert>
-  <img id="about-accent" src="assets/soda-group.webp" alt="" aria-hidden="true">
+  <img id="about-accent" data-image="assets/soda-group.webp" alt="" aria-hidden="true">
   <div id="bio">
    <div class="kicker">About me</div>
    <h2 id="about-title">ochna</h2>

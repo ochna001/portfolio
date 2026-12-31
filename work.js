@@ -3,7 +3,7 @@ const projects = [
   name:'iReport', type:'Emergency reporting',
   summary:'Three connected apps for reporting emergencies, dispatching teams and documenting the response in Camarines Norte.',
   id:'work', tools:'React Native · Electron · Android · FastAPI',
-  visual:'<img class="console" src="assets/ireport.png" alt=""><img class="device resident" src="assets/citizen-agent-k-chat.png" alt=""><img class="device responder" src="assets/responder-dashboard.png" alt="">',
+  visual:'<img fetchpriority="low" decoding="async" class="console" src="assets/ireport.webp" alt=""><img fetchpriority="low" decoding="async" class="device resident" src="assets/citizen-agent-k-chat.webp" alt=""><img fetchpriority="low" decoding="async" class="device responder" src="assets/responder-dashboard.webp" alt="">',
   description:'Our capstone for Camarines Norte connects three apps. Residents report incidents by phone. Dispatchers review Agent K’s notes and assign a team from the desktop console. Responders file their reports in the Android app.',
   stack:'React Native · Electron · TypeScript · Java · Kotlin · Python · FastAPI · Supabase · SQLite',
   repo:'ireport-platform', action:'Browse all 7 images', gallery:true
@@ -14,7 +14,7 @@ const projects = [
   tools:'JavaScript · Capacitor · Supabase',
   description:'Readers can read or listen to a story in Filipino, answer questions and retry the ones they missed. The app tracks progress across lessons and awards badges along the way.',
   stack:'JavaScript · HTML · CSS · Capacitor · Supabase · SQL',
-  visual:'<img class="device" src="assets/basa-welcome.webp" alt=""><video class="device" width="390" height="844" muted playsinline loop preload="none" poster="assets/basa-map.webp" data-src="basa-lesson.mp4"></video>',
+  visual:'<img class="device" data-image="assets/basa-welcome.webp" alt=""><video class="device" width="390" height="844" muted playsinline loop preload="none" data-poster="assets/basa-map.webp" data-src="basa-lesson.mp4"></video>',
   demos:[
    {name:'Lesson & quiz', file:'basa-lesson.mp4', poster:'basa-read.webp'},
    {name:'Progress & rewards', file:'basa-progress.mp4', poster:'basa-result.webp'}
@@ -35,11 +35,11 @@ const projects = [
   description:'Studio brings video, audio and photo editing into one Android app. Trim a clip on the timeline or arrange photos across a carousel, then export directly on the device.',
   tools:'Kotlin · Jetpack Compose · Media3',
   stack:'Kotlin · Jetpack Compose · Media3 · FFmpegKit · WebView',
-  visual:'<img class="device" src="assets/studio-story.png" alt=""><img class="device" src="assets/studio-video.png" alt=""><img class="device" src="assets/studio-templates.png" alt="">',
+  visual:'<img class="device" data-image="assets/studio-story.webp" data-small="assets/studio-story-540.webp" alt=""><img class="device" data-image="assets/studio-video.webp" alt=""><img class="device" data-image="assets/studio-templates.webp" data-small="assets/studio-templates-540.webp" alt="">',
   screens:[
-   ['studio-video.png','Video editor','Trim a clip','Set the start and end points on the timeline before exporting.'],
-   ['studio-story.png','Stories','Motion settings','Adjust the duration and motion of a photo story.'],
-   ['studio-templates.png','Social Studio','Template browser','Choose a layout to start a social carousel.']
+   ['studio-video.webp','Video editor','Trim a clip','Set the start and end points on the timeline before exporting.'],
+   ['studio-story.webp','Stories','Motion settings','Adjust the duration and motion of a photo story.'],
+   ['studio-templates.webp','Social Studio','Template browser','Choose a layout to start a social carousel.']
   ]
  },
  {
@@ -48,11 +48,11 @@ const projects = [
   description:'A team game project built in Unreal Engine 5. Players explore the coast and forest, collect supplies and track clues in a journal.',
   tools:'Unreal Engine 5 · C++ · Blueprints',
   stack:'Unreal Engine 5.6 · C++ · Blueprints · UMG',
-  visual:'<video muted playsinline loop preload="none" poster="assets/island.jpg" data-src="island.mp4"></video><img class="menu-still" src="assets/island-menu.webp" alt="">',
+  visual:'<video muted playsinline loop preload="none" data-poster="assets/island.jpg" data-src="island.mp4"></video><img class="menu-still" data-image="assets/island-menu.webp" alt="">',
   preview:'<video controls playsinline muted poster="assets/island.jpg" src="assets/island.mp4"></video><figcaption>Island flyover · 24 seconds</figcaption>',
   screens:[
    ['island-menu.webp','Island Mysteries','Main menu','The title screen overlooks a cabin in the forest.'],
-   ['island-forest.png','Island Mysteries','Forest','A first-person view of the forest in Unreal Engine.']
+   ['island-forest.webp','Island Mysteries','Forest','A first-person view of the forest in Unreal Engine.']
   ]
  },
  {
@@ -61,7 +61,7 @@ const projects = [
   description:'Store staff can see what came in, what sold and which batches are close to expiry. The system calculates stock from recorded movements so staff can trace a discrepancy back to a specific entry.',
   tools:'Node.js · SQLite · Android WebView',
   stack:'JavaScript · Node.js · SQLite · HTML · CSS · Android WebView',
-  visual:'<img class="inventory" src="assets/dashboard-overview.jpg" alt="">',
+  visual:'<img class="inventory" data-image="assets/dashboard-overview.jpg" alt="">',
   screens:[
    ['dashboard-overview.jpg','Invenova','Store overview','Stock and expiry totals for a demo store.'],
    ['alerts-low-stock.png','Invenova','Low stock','Review items that need reordering.'],
@@ -82,7 +82,7 @@ const projects = [
   summary:'Compare three solvers on the same class schedule.',
   description:'A desktop tool for building class schedules around room availability and student conflicts. I compared three solvers on the same scheduling problem. You can export a timetable to CSV or Excel.',
   stack:'Python · Tkinter · pandas · NumPy · OR-Tools CP-SAT · PuLP · HiGHS · CBC',
-  preview:`<img src="assets/solvers.png" alt="Solve time comparison for 18 blocks and 50 courses"><table>
+  preview:`<img src="assets/solvers.webp" alt="Solve time comparison for 18 blocks and 50 courses"><table>
    <caption>IT-1A · Monday</caption>
    <thead><tr><th>Time</th><th>Class</th><th>Room</th></tr></thead>
    <tbody>
@@ -174,8 +174,8 @@ projects.forEach((project,i)=>{
   sample.setAttribute('aria-haspopup','dialog')
   sample.setAttribute('aria-label','Open '+project.name)
   const image=project.movie?
-   `<video playsinline muted loop preload="none" poster="assets/${project.sample}" data-src="${project.movie}"></video>`:
-   `<img alt="" src="assets/${project.sample}">`
+   `<video playsinline muted loop preload="none" data-poster="assets/${project.sample}" data-src="${project.movie}"></video>`:
+   `<img alt="" data-image="assets/${project.sample}">`
   sample.innerHTML=`<span class="sample-screen">${image}</span><span class="sample-action">${project.type} <span>View project ${cornerArrow}</span></span>`
   sample.onclick=()=>openProject(project,i)
   rows.push(row)
@@ -185,15 +185,16 @@ projects.forEach((project,i)=>{
  }
 })
 featureStrip.insertAdjacentHTML('beforeend',`<a href="#more">More work ${cornerArrow}</a>`)
-const clips=Array.from(document.querySelectorAll('[data-src]'))
+const clips=Array.from(document.querySelectorAll('video[data-src]'),clip=>({
+ clip,feature:clip.closest('.feature'),sample:clip.closest('.sample')
+}))
 const flyover=document.querySelector('#island video')
 // Tie the title hold to playback so a paused or blocked preview keeps the menu.
 flyover.addEventListener('timeupdate',()=>flyover.classList.toggle('flying',flyover.currentTime>=4))
 function syncPreviews(){
- for(const clip of clips){
+ for(const {clip,feature,sample} of clips){
   // The outgoing preview can still be visible after focus changes.
-  const feature=clip.closest('.feature')
-  const offscreen=feature?feature.style.visibility!=='visible':clip.closest('[inert]')
+  const offscreen=feature?feature.style.visibility!=='visible':sample.inert||$('more').inert
   if(offscreen||stopped||document.hidden||dialog.open||gallery.open||navigator.connection?.saveData){
    clip.pause()
    if(offscreen&&clip===flyover&&clip.currentTime>0)clip.currentTime=0
@@ -275,7 +276,7 @@ const shots=[
 function reportPreview(){
  return '<div class="report-grid">'+[0,2,4,6].map(i=>{
   const [image,role]=shots[i]
-  return `<button data-shot="${i}" aria-haspopup="dialog"><img src="assets/${image}.png" alt=""><span>${role} ${cornerArrow}</span></button>`
+  return `<button data-shot="${i}" aria-haspopup="dialog"><img src="assets/${image}.webp" alt=""><span>${role} ${cornerArrow}</span></button>`
  }).join('')+'</div><figcaption>Simulation data · Select an app or the Agent K diagram</figcaption>'
 }
 
@@ -303,7 +304,7 @@ function showShot(index){
  tech.textContent=stack
  if(stack)$('shot-detail').append(tech)
  $('shot').alt=role+' — '+title
- $('shot').src='assets/'+name+(name.includes('.')?'':'.png')
+ $('shot').src='assets/'+name+(name.includes('.')?'':'.webp')
  $('zoom-shot').setAttribute('aria-pressed','false')
  $('zoom-shot').setAttribute('aria-label','Zoom image')
  if(!gallery.open)gallery.showModal()
