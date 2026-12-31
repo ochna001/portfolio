@@ -553,7 +553,7 @@ $('motion').onclick=()=>setMotion(!stopped)
 reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
-const allCredits=fetch('assets/credits.json?v=5').then(res=>res.json())
+const allCredits=fetch('assets/credits.json?v=6').then(res=>res.json())
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -734,12 +734,16 @@ document.querySelector('[data-open="credits"]').onclick=async()=>{
 }
 $('skills-link').onclick=()=>{
  cancelTrip()
- $('heading').textContent='Skills & tools'
+ $('heading').innerHTML='Skills &amp; <i>tools</i>'
  $('content').replaceChildren($('skill-list').content.cloneNode(true))
+ $('heading').after($('content').querySelector('.school'))
  dialog.classList.add('skills')
  showInfo()
 }
-dialog.addEventListener('close',()=>dialog.classList.remove('skills'))
+dialog.addEventListener('close',()=>{
+ dialog.querySelector('.dialog-top .school')?.remove()
+ dialog.classList.remove('skills')
+})
 document.querySelectorAll('[data-project]').forEach(btn=>{
  const i=projects.findIndex(project=>(project.repo||project.id)===btn.dataset.project)
  btn.onclick=()=>openProject(projects[i],i)
