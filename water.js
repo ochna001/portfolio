@@ -398,6 +398,71 @@ ocean.addEventListener('touchend',e=>{
 },{passive:false})
 ocean.addEventListener('touchcancel',()=>{swipe=null},{passive:true})
 
+// Draw in viewport coordinates, independently of the scrolling scenes.
+const bubbleLayers=document.querySelectorAll('.bubbles')
+function releaseBubble(layer,x,y,size){
+ if(layer.childElementCount>=36)layer.firstElementChild.remove()
+ const bubble=document.createElement('span')
+ bubble.style.width=size+'px'
+ bubble.style.left=(x-size/2)+'px'
+ bubble.style.top=(y-size/2)+'px'
+ layer.append(bubble)
+ const drift=(Math.random()-.5)*66
+ const sway=(Math.random()-.5)*26
+ const rise=52+size*3+Math.random()*46
+ const frame=(offset,scale,opacity,bend)=>({
+  offset,opacity,
+  transform:`translate3d(${drift*offset+sway*bend}px,${-rise*offset}px,0) rotate(-32deg) scale(${scale})`
+ })
+ const animation=bubble.animate([
+  frame(0,.45,.38,0),frame(.14,.96,.92,.55),frame(.4,1,.84,1),
+  frame(.72,1.06,.62,-.55),frame(1,1.13,0,0)
+ ],850+Math.random()*530)
+ animation.onfinish=()=>bubble.remove()
+}
+for(const layer of bubbleLayers){
+ const scene=layer.parentElement
+ let origin=null
+ function start(point){
+  origin=null
+  if(!point||stopped||window.visualViewport?.scale>1||point.target.closest('#motion'))return
+  const {clientX:x,clientY:y}=point
+  origin={x,y}
+  // Space the first four around the fingertip, leaving the tap target clear.
+  let angle=Math.random()*Math.PI*2
+  for(const size of [23,10,15,7]){
+   const radius=16+Math.random()*10
+   releaseBubble(layer,x+Math.cos(angle)*radius,y+Math.sin(angle)*radius,size)
+   angle+=Math.PI/2
+  }
+ }
+ function trail({clientX:x,clientY:y}){
+  if(!origin||stopped)return
+  const dx=x-origin.x,dy=y-origin.y
+  // Sample by distance so slow swipes and quick flicks have similar density.
+  const count=Math.min(8,Math.floor(Math.hypot(dx,dy)/18))
+  if(!count)return
+  for(let i=1;i<=count;i++){
+   releaseBubble(layer,origin.x+dx*i/count+(Math.random()-.5)*22,
+    origin.y+dy*i/count+(Math.random()-.5)*16,6+Math.random()**2*16)
+  }
+  origin={x,y}
+ }
+ scene.addEventListener('touchstart',e=>start(e.touches.length===1?e.touches[0]:null),{passive:true})
+ scene.addEventListener('touchmove',e=>{
+  if(e.touches.length===1)trail(e.touches[0])
+ },{passive:true})
+ scene.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'&&e.button===0)start(e)
+ },{passive:true})
+ scene.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'&&e.buttons===1)trail(e)
+ },{passive:true})
+ scene.addEventListener('pointerleave',e=>{
+  if(e.pointerType!=='touch')origin=null
+ },{passive:true})
+}
+
 // The scene animation drives both rendering and the browser scroll position.
 // Ignore our own scroll events, including fractional pixel rounding.
 function paintPosition(position){
@@ -540,6 +605,7 @@ function particles(time){
 function setMotion(off){
  cancelTrip()
  stopped=off
+ if(off)bubbleLayers.forEach(layer=>layer.replaceChildren())
  syncFilm()
  syncPreviews()
  paintPosition(lastScene)
