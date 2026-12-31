@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Ochna jellyfish</title>
+  <defs>
+    <radialGradient id="bell" cx=".35" cy=".18" r=".85">
+      <stop stop-color="#fffaf1"/>
+      <stop offset=".56" stop-color="#b7e5ff"/>
+      <stop offset="1" stop-color="#8797ff"/>
+    </radialGradient>
+    <linearGradient id="arms" x2="0" y2="1">
+      <stop stop-color="#7296ff"/>
+      <stop offset=".55" stop-color="#bce8ff"/>
+      <stop offset="1" stop-color="#d0baff"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="#0a1135"/>
+  <path fill="none" stroke="url(#arms)" stroke-width="2.6" stroke-linecap="round"
+        d="M9 15c3 5-5 6-1 11m8-11c-4 6 5 7 0 13m7-13c-3 5 5 6 1 11"/>
+  <path fill="url(#bell)" d="M4 15a12 12 0 0 1 24 0c0 3-5 4-8 1-2 3-6 3-8 0-3 3-8 2-8-1Z"/>
+  <path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M8 12q1-4 5-5"/>
+</svg>
