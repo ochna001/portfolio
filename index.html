@@ -160,5 +160,16 @@
  <div class="shot-view"><button id="zoom-shot" aria-label="Zoom image" aria-pressed="false"><img id="shot" alt=""></button></div>
  <div aria-live="polite"><h2 id="shot-title"></h2><p id="shot-detail"></p></div>
 </dialog>
+<script>
+// Count the portfolio once per page load, excluding previews and scene changes.
+if (location.origin === 'https://ochna001.github.io' && location.pathname.startsWith('/portfolio/')) {
+  const counter = document.createElement('script')
+  counter.dataset.goatcounter = 'https://ochna-portfolio.goatcounter.com/count'
+  counter.dataset.goatcounterSettings = '{"no_events":true}'
+  counter.src = 'https://gc.zgo.at/count.js'
+  counter.async = true
+  document.head.append(counter)
+}
+</script>
 </body>
 </html>
