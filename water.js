@@ -398,65 +398,70 @@ ocean.addEventListener('touchend',e=>{
 },{passive:false})
 ocean.addEventListener('touchcancel',()=>{swipe=null},{passive:true})
 
-// Draw in viewport coordinates, independently of the scrolling scenes.
+// A small reusable set of sprites per view. Only transform and opacity animate.
 const bubbleLayers=document.querySelectorAll('.bubbles')
-function releaseBubble(layer,x,y,size){
- if(layer.childElementCount>=36)layer.firstElementChild.remove()
- const bubble=document.createElement('span')
- bubble.style.width=size+'px'
- bubble.style.left=(x-size/2)+'px'
- bubble.style.top=(y-size/2)+'px'
- layer.append(bubble)
- const drift=(Math.random()-.5)*66
- const sway=(Math.random()-.5)*26
- const rise=52+size*3+Math.random()*46
- const frame=(offset,scale,opacity,bend)=>({
-  offset,opacity,
-  transform:`translate3d(${drift*offset+sway*bend}px,${-rise*offset}px,0) rotate(-32deg) scale(${scale})`
- })
- const animation=bubble.animate([
-  frame(0,.45,.38,0),frame(.14,.96,.92,.55),frame(.4,1,.84,1),
-  frame(.72,1.06,.62,-.55),frame(1,1.13,0,0)
- ],850+Math.random()*530)
- animation.onfinish=()=>bubble.remove()
+function clearBubbles(){
+ for(const layer of bubbleLayers){
+  for(const animation of layer.getAnimations({subtree:true}))animation.cancel()
+ }
 }
 for(const layer of bubbleLayers){
  const scene=layer.parentElement
- let origin=null
+ const pool=[]
+ let next=0,origin=null
+ function release(x,y,size,hover=false){
+  const slot=pool[next] ??= {node:layer.appendChild(document.createElement('span'))}
+  next=(next+1)%18
+  slot.animation?.cancel()
+  const drift=(Math.random()-.5)*(hover?24:58)
+  const sway=(Math.random()-.5)*(hover?10:24)
+  const rise=(hover?26:48)+size*2+Math.random()*(hover?16:40)
+  const frame=(offset,scale,opacity,bend)=>({
+   offset,opacity:opacity*(hover ? .62 : 1),
+   transform:`translate3d(${x+drift*offset+sway*bend}px,${y-rise*offset}px,0) rotate(-32deg) scale(${scale*size/22})`
+  })
+  slot.animation=slot.node.animate([
+   frame(0,.45,.32,0),frame(.14,.96,.9,.55),frame(.4,1,.8,1),
+   frame(.72,1.06,.54,-.55),frame(1,1.13,0,0)
+  ],(hover?540:750)+Math.random()*220)
+ }
  function start(point){
   origin=null
   if(!point||stopped||window.visualViewport?.scale>1||point.target.closest('#motion'))return
   const {clientX:x,clientY:y}=point
-  origin={x,y}
-  // Space the first four around the fingertip, leaving the tap target clear.
+  origin={x,y,time:-Infinity,hover:false}
   let angle=Math.random()*Math.PI*2
-  for(const size of [23,10,15,7]){
+  for(const size of [21,10,14,7]){
    const radius=16+Math.random()*10
-   releaseBubble(layer,x+Math.cos(angle)*radius,y+Math.sin(angle)*radius,size)
+   release(x+Math.cos(angle)*radius,y+Math.sin(angle)*radius,size)
    angle+=Math.PI/2
   }
  }
- function trail({clientX:x,clientY:y}){
-  if(!origin||stopped)return
-  const dx=x-origin.x,dy=y-origin.y
-  // Sample by distance so slow swipes and quick flicks have similar density.
-  const count=Math.min(8,Math.floor(Math.hypot(dx,dy)/18))
-  if(!count)return
-  for(let i=1;i<=count;i++){
-   releaseBubble(layer,origin.x+dx*i/count+(Math.random()-.5)*22,
-    origin.y+dy*i/count+(Math.random()-.5)*16,6+Math.random()**2*16)
+ // Ignore tiny movements and sample the latest position without replaying skipped points.
+ function trail({clientX:x,clientY:y},time,hover=false){
+  if(stopped)return
+  if(!origin||origin.hover!==hover){
+   origin=hover?{x,y,time:-Infinity,hover}:null
+   return
   }
-  origin={x,y}
+  if(time-origin.time<(hover?115:56))return
+  const dx=x-origin.x,dy=y-origin.y
+  if(dx*dx+dy*dy<(hover?36*36:18*18))return
+  origin={x,y,time,hover}
+  release(x+(Math.random()-.5)*14,y+(Math.random()-.5)*12,
+   hover?8+Math.random()*5:7+Math.random()**2*12,hover)
  }
  scene.addEventListener('touchstart',e=>start(e.touches.length===1?e.touches[0]:null),{passive:true})
  scene.addEventListener('touchmove',e=>{
-  if(e.touches.length===1)trail(e.touches[0])
+  if(e.touches.length===1)trail(e.touches[0],e.timeStamp)
  },{passive:true})
  scene.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'&&e.button===0)start(e)
  },{passive:true})
  scene.addEventListener('pointermove',e=>{
-  if(e.pointerType!=='touch'&&e.buttons===1)trail(e)
+  if(e.pointerType==='touch')return
+  if(e.buttons===1)trail(e,e.timeStamp)
+  else if(e.pointerType==='mouse'&&!e.buttons)trail(e,e.timeStamp,true)
  },{passive:true})
  scene.addEventListener('pointerleave',e=>{
   if(e.pointerType!=='touch')origin=null
@@ -484,7 +489,11 @@ addEventListener('resize',()=>{
  layout()
  window.scrollTo(0,progress*sceneHeight())
 })
-document.addEventListener('visibilitychange',()=>{syncFilm();syncPreviews()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)clearBubbles()
+ syncFilm()
+ syncPreviews()
+})
 let sceneVelocity=0 // scenes per millisecond
 function cancelTrip(){
  cancelAnimationFrame(easedScroll)
@@ -605,7 +614,7 @@ function particles(time){
 function setMotion(off){
  cancelTrip()
  stopped=off
- if(off)bubbleLayers.forEach(layer=>layer.replaceChildren())
+ if(off)clearBubbles()
  syncFilm()
  syncPreviews()
  paintPosition(lastScene)
