@@ -745,6 +745,8 @@ $('skills-link').onclick=()=>{
 const skillIndex=skills.querySelector('.skills-index')
 skillIndex.addEventListener('toggle',async ({target})=>{
  if(!skills.open||!target.open)return
+ // Native details can fire toggle before its content transition starts.
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
  await Promise.allSettled(skillIndex.getAnimations({subtree:true}).map(animation=>animation.finished))
  if(skills.open&&target.open){
   target.scrollIntoView({block:'nearest',behavior:stopped?'instant':'smooth'})
