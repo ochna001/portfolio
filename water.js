@@ -5,7 +5,7 @@ const film = $('film')
 const scrollLimit = () => Math.max(1,document.documentElement.scrollHeight-innerHeight)
 const clamp = x => Math.min(1,Math.max(0,x))
 const scenes = ['home',...featured.map(p=>p.id),'more','about','contact']
-const nextLabels = ['Explore work',...featured.map((_,i)=>i===featured.length-1?'More work':'Next project'),'About me','Scroll to surface','Back to top']
+const nextLabels = ['Explore work',...featured.map((_,i)=>i===featured.length-1?'More work':'Next project'),'About me','Scroll to contact','Back to top']
 const lastIndex = scenes.length-1
 document.body.style.setProperty('--stops',lastIndex)
 const sceneHeight = () => scrollLimit()/lastIndex
