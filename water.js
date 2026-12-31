@@ -346,7 +346,7 @@ film.addEventListener('ratechange',()=>{if(film.playbackRate!==1)normalFilm()})
 const wheelQuietMs=110
 let lastWheel=-Infinity, wheelDirection=0, destination=null
 function stepScene(direction){
- if(dialog.open||gallery.open)return
+ if(overlayOpen())return
  let end=lastScene+direction
  if(destination!==null){
   const ahead=(destination-progress)*direction
@@ -358,7 +358,7 @@ function stepScene(direction){
  if(end>=0&&end<=lastIndex)travel(end,true)
 }
 addEventListener('wheel',e=>{
- if(e.defaultPrevented||dialog.open||gallery.open||e.ctrlKey||e.metaKey||!e.deltaY||window.visualViewport?.scale>1)return
+ if(e.defaultPrevented||overlayOpen()||e.ctrlKey||e.metaKey||!e.deltaY||window.visualViewport?.scale>1)return
  e.preventDefault()
  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
  const direction=Math.sign(e.deltaY)
@@ -406,7 +406,7 @@ function paintPosition(position){
  draw(position)
 }
 function coast(){
- if(easedScroll||dialog.open||gallery.open||window.visualViewport?.scale>1)return
+ if(easedScroll||overlayOpen()||window.visualViewport?.scale>1)return
  const position=scrollPosition()
  if(Math.abs(position-progress)*sceneHeight()>=1){
   stepScene(Math.sign(position-progress))
@@ -499,7 +499,7 @@ document.querySelectorAll('a[href^="#"],.feature button,.sample,[data-project],#
  },{passive:false})
 })
 addEventListener('keydown',e=>{
- if(dialog.open||gallery.open||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('button,a')&&e.key===' ')return
+ if(overlayOpen()||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('button,a')&&e.key===' ')return
  if(['Home','End','PageUp','PageDown','ArrowUp','ArrowDown',' '].includes(e.key)){
   e.preventDefault()
   if(e.repeat)return
@@ -553,7 +553,11 @@ $('motion').onclick=()=>setMotion(!stopped)
 reduced.addEventListener('change',()=>setMotion(reduced.matches))
 
 const dialog=$('info')
-const allCredits=fetch('assets/credits.json?v=6').then(res=>res.json())
+const skills=$('skills')
+function overlayOpen(){
+ return dialog.open||gallery.open||skills.open
+}
+const allCredits=fetch('assets/credits.json?v=7').then(res=>res.json())
 function external(a){
  a.target='_blank'
  a.rel='noopener noreferrer'
@@ -734,16 +738,22 @@ document.querySelector('[data-open="credits"]').onclick=async()=>{
 }
 $('skills-link').onclick=()=>{
  cancelTrip()
- $('heading').innerHTML='Skills &amp; <i>tools</i>'
- $('content').replaceChildren($('skill-list').content.cloneNode(true))
- $('heading').after($('content').querySelector('.school'))
- dialog.classList.add('skills')
- showInfo()
+ skills.showModal()
+ skills.querySelector('.skills-scroll').scrollTop=0
 }
-dialog.addEventListener('close',()=>{
- dialog.querySelector('.dialog-top .school')?.remove()
- dialog.classList.remove('skills')
-})
+// The previous section can still be folding above the one just opened.
+const skillIndex=skills.querySelector('.skills-index')
+skillIndex.addEventListener('toggle',async ({target})=>{
+ if(!skills.open||!target.open)return
+ await Promise.allSettled(skillIndex.getAnimations({subtree:true}).map(animation=>animation.finished))
+ if(skills.open&&target.open){
+  target.scrollIntoView({block:'nearest',behavior:stopped?'instant':'smooth'})
+ }
+},true)
+skills.onclose=()=>{
+ if(!$('about').inert)$('skills-link').focus({preventScroll:true})
+ coast()
+}
 document.querySelectorAll('[data-project]').forEach(btn=>{
  const i=projects.findIndex(project=>(project.repo||project.id)===btn.dataset.project)
  btn.onclick=()=>openProject(projects[i],i)

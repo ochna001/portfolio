@@ -45,7 +45,7 @@
     "filename": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
     "source": "148_07h1BoSvIPZfup9_2117633354841628897_2.jpg",
     "thumb": "moon-cut.webp",
-    "used_in": ["Skills & tools"]
+    "used_in": []
   },
   "hero-loop.webm": {
     "author": "uyuha_hareruyo",
@@ -93,7 +93,7 @@
     "filename": "Supporting_129_Harpikalimba_2120492338384695544_1.jpg",
     "source": "Supporting_129_Harpikalimba_2120492338384695544_1.jpg",
     "thumb": "aqua.webp",
-    "used_in": ["About", "Work"]
+    "used_in": ["About", "Work", "Skills & tools"]
   },
   "soda-group.webp": {
     "author": "SODA_5L",
@@ -102,7 +102,7 @@
     "source": "HasjIwEa4AANlt7.jpg",
     "thumb": "soda-group.webp",
     "thumb_position": "52% 58%",
-    "used_in": ["About"]
+    "used_in": ["About", "Skills & tools"]
   },
   "mist_1.webp": {
     "author": "vanity_temple",
