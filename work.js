@@ -106,6 +106,11 @@ const projects = [
 const projectNumber=i=>String(i+1).padStart(2,'0')
 const cornerArrow='<svg aria-hidden="true"><use href="#arrow"/></svg>'
 const featured=projects.filter(p=>p.id)
+const eventSlug=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-')
+function trackProject(project,action){
+ const label=action==='open'?'Opened':'Selected'
+ trackPortfolioEvent(`project-${action}-${eventSlug(project.name)}`,`${label} ${project.name}`)
+}
 const featureStrip=document.getElementById('work-tabs')
 const previews=[]
 const rows=[]
@@ -139,7 +144,10 @@ projects.forEach((project,i)=>{
   <button class="showcase" aria-label="Preview ${project.name}" aria-haspopup="dialog">${project.visual}</button>`
   item.querySelectorAll('.primary,.showcase').forEach(btn=>btn.onclick=()=>openProject(project,i))
   const menuLink=item.querySelector('.menu-link')
-  if(menuLink)menuLink.onclick=()=>openGallery(project,0)
+  if(menuLink)menuLink.onclick=()=>{
+   openGallery(project,0)
+   trackProject(project,'open')
+  }
   document.getElementById('features').append(item)
   featureStrip.insertAdjacentHTML('beforeend',`<a href="#${project.id}" aria-label="${project.name}"><span>${number}</span><b>${project.name}</b></a>`)
  }else{
@@ -157,6 +165,7 @@ projects.forEach((project,i)=>{
   row.onclick=e=>{
    selectSample(index)
    if(!touch||!e.detail)openProject(project,i)
+   else trackProject(project,'select')
    touch=false
   }
   sample.id='sample-'+i
@@ -241,6 +250,7 @@ function openProject(project,i){
  $('content').querySelectorAll('[data-shot]').forEach(btn=>btn.onclick=()=>openGallery(project,Number(btn.dataset.shot)))
  $('content').querySelectorAll('a').forEach(external)
  showInfo()
+ trackProject(project,'open')
  if(project.id==='island')dialog.querySelector('video').play().catch(()=>{})
 }
 

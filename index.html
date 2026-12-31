@@ -12,8 +12,8 @@
 <link rel="preload" href="fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=30">
 <link rel="stylesheet" href="work.css?v=16">
-<script src="work.js?v=15" defer></script>
-<script src="water.js?v=30" defer></script>
+<script src="work.js?v=16" defer></script>
+<script src="water.js?v=31" defer></script>
 </head>
 <body class="landing">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -161,13 +161,31 @@
  <div aria-live="polite"><h2 id="shot-title"></h2><p id="shot-detail"></p></div>
 </dialog>
 <script>
-// Count the portfolio once per page load, excluding previews and scene changes.
+// GoatCounter records the pageview automatically. Buffer early interactions
+// until the async script is ready, and keep previews free of analytics.
+let trackPortfolioEvent = () => {}
 if (location.origin === 'https://ochna001.github.io' && location.pathname.startsWith('/portfolio/')) {
+  const pending = []
+  trackPortfolioEvent = (path, title) => {
+    if (pending.length < 32) pending.push([path, title])
+  }
   const counter = document.createElement('script')
   counter.dataset.goatcounter = 'https://ochna-portfolio.goatcounter.com/count'
   counter.dataset.goatcounterSettings = '{"no_events":true}'
   counter.src = 'https://gc.zgo.at/count.js'
   counter.async = true
+  counter.onload = () => {
+    trackPortfolioEvent = (path, title) => {
+      try { window.goatcounter?.count?.({path, title, event:true}) }
+      catch { /* Analytics must never interrupt navigation. */ }
+    }
+    for (const hit of pending) trackPortfolioEvent(...hit)
+    pending.length = 0
+  }
+  counter.onerror = () => {
+    pending.length = 0
+    trackPortfolioEvent = () => {}
+  }
   document.head.append(counter)
 }
 </script>

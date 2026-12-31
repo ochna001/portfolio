@@ -427,15 +427,32 @@ function cancelTrip(){
  destination=null
  sceneVelocity=0
 }
+// Count only forward steps that cross a scene boundary. Direct links, layout
+// updates and reversing before arrival must not manufacture scroll depth.
+const scrolledScenes=new Set()
+function recordDepth(index){
+ if(scrolledScenes.has(index))return
+ scrolledScenes.add(index)
+ const label=featured[index-1]?.name || $(scenes[index]).querySelector('.kicker,h2')?.textContent.trim() || scenes[index]
+ const percent=Math.round(1000*index/lastIndex)/10
+ trackPortfolioEvent(`scroll-${String(index).padStart(2,'0')}-${eventSlug(label)}`,`Scroll ${percent}% · ${label}`)
+}
 function travel(end,stepping=false){
  const carry=sceneVelocity*Math.sign(end-progress)
  cancelTrip()
  const from=progress, start=performance.now()
  const distance=Math.abs(end-from)
  if(!distance){paintPosition(end);return}
+ let nextBoundary=Math.floor(from)+1
+ function advance(position){
+  paintPosition(position)
+  if(stepping){
+   while(nextBoundary<=position)recordDepth(nextBoundary++)
+  }
+ }
  // A direct navigation jump should not play all the intervening projects.
  if(stopped||(!stepping&&distance>1.15)){
-  const jump=()=>paintPosition(end)
+  const jump=()=>advance(end)
   if(!stopped&&document.startViewTransition)document.startViewTransition(jump)
   else jump()
   return
@@ -450,7 +467,7 @@ function travel(end,stepping=false){
   const t=clamp((now-start)/duration)
   const phase=t*t*(3-2*t)+slope*t*(1-t)**2
   sceneVelocity=(end-from)/duration*(1-t)*(6*t+slope*(1-3*t))
-  paintPosition(t===1?end:mix(from,end,phase))
+  advance(t===1?end:mix(from,end,phase))
   easedScroll=t<1?requestAnimationFrame(move):0
   if(t===1){
    destination=null
@@ -463,7 +480,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>{
  a.addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey)return
   e.preventDefault()
-  travel(scenes.indexOf(a.hash.slice(1)))
+  const end=scenes.indexOf(a.hash.slice(1))
+  if(featureStrip.contains(a)&&featured[end-1])trackProject(featured[end-1],'select')
+  travel(end)
  })
 })
 document.querySelectorAll('a[href^="#"],.feature button,.sample,[data-project],#skills-link').forEach(a=>{
